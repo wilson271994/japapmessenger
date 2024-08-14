@@ -1,0 +1,64 @@
+<div class="wo_settings_page wow_content">
+	<div class="avatar-holder avatarr">
+		<img src="<?php echo $wo['setting']['avatar']?>" alt="<?php echo $wo['setting']['name']?> Profile Picture" class="avatar">
+		<div class="infoz">
+			<h5 title="<?php echo $wo['setting']['name']?>"><a href="<?php echo Wo_SeoLink('index.php?link1=timeline&u=' . $wo['setting']['username'] . '');?>" data-ajax="?link1=timeline&u=<?php echo $wo['setting']['username'] ?>"><?php echo $wo['setting']['name']?></a></h5>
+			<p>Buy Crypto</p>
+		</div>
+	</div>
+	<hr>
+  <iframe src="https://widget.uniramp.com/?api_key=pk_prod_ZDsuPxqmdprgs5VbT5ccgnEV1Ogk7NuQ" style="border: 1px #00000030 solid; border-radius: 4px; height: 650px; width: 450px;" name="Uniramp"></iframe>
+</div>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	$("#cover").on('change', function() {
+	//Get count of selected files
+	$("#coverimage-holder").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture'>");
+	});
+});
+
+$(document).ready(function() {
+	$("#avatar").on('change', function() {
+	//Get count of selected files
+	$("#avatarimage-holder").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture'>");
+	});
+});
+
+$(function() {
+  $("#cover").change(function() {
+            var filename = $(this).val().replace(/C:\\fakepath\\/i, '');
+            $("#cover-form p").html(filename);
+            $("#cover-form").fadeIn(200);
+        });
+  $('form.setting-profile-form').ajaxForm({
+    url: Wo_Ajax_Requests_File() + '?f=update_images_setting',
+    beforeSend: function() {
+      $('.wo_settings_page').find('.add_wow_loader').addClass('btn-loading');
+    },
+    success: function(data) {
+      if (data.status == 200) {
+        scrollToTop();
+        $(".cover-read, .avatar-read").slideUp(200);
+        if (data.avatar) {
+          <?php if ($wo['config']['node_socket_flow'] == "1") { ?>
+            socket.emit("on_avatar_changed", {from_id: _getCookie("user_id"), name: data.avatar});
+          <?php } ?>
+          var user_id = $('form.setting-profile-form').find('#user-id').val();
+          $('[id^=updateImage-' + user_id + ']').fadeOut(300, function () { $('[id^=updateImage-' + user_id + ']').attr("src", data.avatar)}).fadeIn(300);
+        }
+        if (data.cover) {
+          $('[id^=cover-image]').fadeOut(300, function () { $('[id^=cover-image]').attr("src", data.cover)}).fadeIn(300);
+        }
+        $('.setting-profile-alert').html('<div class="alert alert-success">' + data.message + '</div>');
+        $('.alert-success').fadeIn('fast', function() {
+          $(this).delay(2500).slideUp(500, function() {
+            $(this).remove();
+          });
+        });
+      } 
+      $('.wo_settings_page').find('.add_wow_loader').removeClass('btn-loading');
+    }
+  });
+});
+</script>

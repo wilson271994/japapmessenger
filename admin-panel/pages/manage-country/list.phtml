@@ -1,0 +1,45 @@
+<tr class="setting-userads" id="countries_<?php echo $wo['countries']['id']?>" data-userad-id="<?php echo $wo['countries']['id']?>" data_selected="<?php echo($wo['countries']['id']) ?>">
+  <td><input type="checkbox" id="check-data-<?php echo($wo['countries']['id']) ?>" class="delete-checkbox filled-in"><label for="check-data-<?php echo($wo['countries']['id']) ?>"></label></td>
+   <td><?php echo $wo['countries']['id']?></td>
+   <td>
+      <?php echo $wo['countries']['country_name']?>
+   </td>
+
+   <td>
+     <?php echo $wo['countries']['currency_name']?>
+   </td>
+   <td>
+    <?php echo $wo['countries']['currency_rate']?>
+   </td>
+   <td>
+    <?php if($wo['countries']['is_personnel']==1){ echo 'Yes';}else{ echo "No";}?>
+   </td>
+   <td>
+    <?php if($wo['countries']['is_bank']==1){ echo 'Yes';}else{ echo "No";}?>   
+   </td>
+   <td>
+     <?php echo $wo['countries']['username']?>
+   </td>
+   <td>
+     <?php echo $wo['countries']['phone_no']?>
+   </td>
+   <td>
+     <?php echo $wo['countries']['personnel_limit']?>
+   </td>
+   <td>
+     <?php echo $wo['countries']['bank_name']?>
+   </td>
+   <td>
+     <?php echo $wo['countries']['person_name']?>
+   </td>
+   <td>
+     <?php echo $wo['countries']['account_no']?>
+   </td>
+   <td>
+     <?php echo $wo['countries']['created_on']?>
+   </td>
+   <td>
+     
+      <button type="button" class="btn bg-danger admn_table_btn delete-ad" id="<?php echo $wo['countries']['id']?>" onclick="Wo_DeleteAd('<?php echo($wo['countries']['id']) ?>','hide');">Delete</button>
+   </td>
+</tr>

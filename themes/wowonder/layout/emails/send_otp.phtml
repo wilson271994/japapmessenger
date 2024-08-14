@@ -1,0 +1,8 @@
+<?php 
+$data = $db->where('name','send_otp')->getOne(T_HTML_EMAILS);
+$html = $data->value;
+$replaces = array('USERNAME' => $wo['email']['username'],
+                  'OTP' => $wo['email']['otp'],);
+$html = Wo_ReplaceText($html,$replaces);
+echo $html;
+ ?>

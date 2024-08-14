@@ -1,0 +1,33 @@
+
+<div class="wo_settings_page wow_content">
+	<div class="avatar-holder avatarr">
+		<img src="<?php echo $wo['setting']['avatar']?>" alt="<?php echo $wo['setting']['name']?> Profile Picture" class="avatar">
+		<div class="infoz">
+			<h5 title="<?php echo $wo['setting']['name']?>"><a href="<?php echo Wo_SeoLink('index.php?link1=timeline&u=' . $wo['setting']['username'] . '');?>" data-ajax="?link1=timeline&u=<?php echo $wo['setting']['username'] ?>"><?php echo $wo['setting']['name']?></a></h5>
+			<p>Stake your Crypto</p>
+		</div>
+	</div>
+	<hr>
+    <br>
+    <div class="stack_crypto_block">
+        <iframe src='https://limo-henna.vercel.app' style='border: none; border-radius: 8px; width:100%; height:705px'></iframe>
+    </div>
+</div>  
+
+<script>
+    $(document).ready(function(){
+        $('.wo_new_sett_sidee').addClass('wo_new_sett_sidee_stack');
+        $('.wo_new_sett_pagee').addClass('wo_new_sett_pagee_stack');
+        $('.wow_content').addClass('btn-loading');
+        fetch("https://limo-henna.vercel.app" /*, options */)
+        .then((response) => response.text())
+        .then((data) => {
+            scrollToTop();
+            console.log(data.status)
+            $('.wow_content').removeClass('btn-loading');
+        })
+        .catch((error) => {
+            console.warn(error);
+        });
+    })
+</script>

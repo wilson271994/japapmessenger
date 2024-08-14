@@ -1,0 +1,10 @@
+<?php 
+$data = $db->where('name','forget_pin')->getOne(T_HTML_EMAILS);
+$html = $data->value;
+$replaces = array('name' => $wo['user']['username'],
+                 'pin'=>$wo['user']['pin'],
+                 'SITE_URL' => $wo['config']['site_url'],
+                 'SITE_NAME' => $wo['config']['siteName']);
+$html = Wo_ReplaceText($html,$replaces);
+echo $html;
+?>

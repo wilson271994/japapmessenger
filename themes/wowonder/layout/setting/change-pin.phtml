@@ -1,0 +1,94 @@
+<div class="wo_settings_page wow_content">
+	<div class="avatar-holder password">
+		<img src="<?php echo $wo['setting']['avatar']?>" alt="<?php echo $wo['setting']['name']?> Profile Picture" class="avatar">
+		<div class="infoz">
+			<h5 title="<?php echo $wo['setting']['name']?>"><a href="<?php echo Wo_SeoLink('index.php?link1=timeline&u=' . $wo['setting']['username'] . '');?>" data-ajax="?link1=timeline&u=<?php echo $wo['setting']['username'] ?>"><?php echo $wo['setting']['name']?></a></h5>
+			<p>Change Pin</p>
+		</div>
+	</div>
+	<hr>
+
+	<form class="form-horizontal setting-change-pin-form" method="post">
+		<div class="setting-pin-alert setting-update-alert"></div>
+        
+		<?php if ($wo['setting']['user_id'] == $wo['user']['user_id']) { ?>
+		<div class="wow_form_fields">
+			<label for="current_pin">Current Pin (Skip If you are setting pin for the first time)</label>  
+			<input id="current_pin" placeholder="Enter 6 digit numeric PIN" name="current_pin"  pattern="[0-9]*" inputmode="numeric" type="password" class="form-control input-md">
+		</div>
+		<?php } ?>
+		<div class="row">
+			<div class="col-md-6">
+				<div class="wow_form_fields">
+					<label for="new_pin">New Pin</label>
+					<input id="new_pin" name="new_pin"  pattern="[0-9]*" inputmode="numeric" placeholder="Enter 6 digit numeric PIN" type="password" class="form-control input-md">
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="wow_form_fields">
+					<label for="repeat_new_pin">Repeat Pin</label>
+					<input id="repeat_new_pin" name="repeat_new_pin" type="password" placeholder="Enter 6 digit numeric PIN"  pattern="[0-9]*" inputmode="numeric" class="form-control input-md">
+					
+				</div>
+			</div>
+		</div>
+		<div class="row">
+		    <a href="forget-pin"><lable>Forget Pin ??</lable></a>
+		</div>
+		<hr>
+		<!--<div class="wow_form_fields">
+			<label for="two_factor"><?php echo $wo['lang']['two_factor']; ?></label>  
+			<select id="country" name="two_factor" class="form-control">
+				<option value="1" <?php echo ($wo['setting']['two_factor'] == '1')   ? 'selected' : '';?> ><?php echo $wo['lang']['enable']; ?></option>
+				<option value="0" <?php echo ($wo['setting']['two_factor'] == '0')   ? 'selected' : '';?> ><?php echo $wo['lang']['disable']; ?></option>
+			</select>
+		</div>-->
+		
+		<div class="text-center">
+			<button type="submit" class="btn btn-main btn-mat btn-mat-raised add_wow_loader"><?php echo $wo['lang']['save']; ?></button>
+		</div>
+
+		<input type="hidden" name="user_id" value="<?php echo $wo['setting']['user_id'];?>">
+        <input type="hidden" name="hash_id" value="<?php echo Wo_CreateSession();?>">
+   </form>
+</div>
+<script type="text/javascript">
+$(function() {
+  $('form.setting-change-pin-form').ajaxForm({
+    url: Wo_Ajax_Requests_File() + '?f=update_pin',
+    beforeSend: function() {
+       $('.wo_settings_page').find('.add_wow_loader').addClass('btn-loading');
+    },
+    success: function(data) {
+      if (data.status == 200) {
+        $('.setting-pin-alert').html('<div class="alert alert-success">' + data.message + '</div>');
+        $('.alert-success').fadeIn('fast', function() {
+          $(this).delay(2500).slideUp(500, function() {
+              $(this).remove();
+          });
+        });
+        $('form.setting-change-pin-form').clearForm();
+      } else if (data.errors) {
+        var errors = data.errors.join("<br>");
+        $('.setting-pin-alert').html('<div class="alert alert-danger">' + errors + '</div>');
+        $('.alert-danger').fadeIn(300);
+      }
+      $('.wo_settings_page').find('.add_wow_loader').removeClass('btn-loading');
+    }
+  });
+});
+
+
+</script>
+<style type="text/css">
+	 .helper-text {
+	    display: none;
+	    margin-top: 6px;
+	    font-size: 12px;
+	    line-height: 22px;
+	    color: #808080;
+	  }
+	  li.valid {
+      color: #1fd34a;
+    }
+</style>

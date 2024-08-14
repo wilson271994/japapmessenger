@@ -1,0 +1,80 @@
+<style>
+    .wo_settings_page .avatar-holder.my_earnings::after {
+    background-image: url('data:image/svg+xml,%3csvg viewBox="0 -3 512 512" xmlns="http://www.w3.org/2000/svg"%3e%3cpath d="m256 81.75c-5.945312 0-10.78125-5.9375-10.78125-13.234375s4.835938-13.234375 10.78125-13.234375h26.125c8.472656 0 15.34375-6.871094 15.34375-15.347656 0-8.472656-6.871094-15.34375-15.34375-15.34375h-10.78125v-9.246094c0-8.472656-6.871094-15.34375-15.34375-15.34375s-15.34375 6.871094-15.34375 15.34375v12.378906c-15.292969 6.472656-26.125 22.3125-26.125 40.792969 0 24.21875 18.601562 43.921875 41.46875 43.921875 5.945312 0 10.78125 5.9375 10.78125 13.234375 0 7.300781-4.835938 13.238281-10.78125 13.238281h-26.125c-8.472656 0-15.34375 6.867188-15.34375 15.34375 0 8.472656 6.871094 15.34375 15.34375 15.34375h10.78125v9.246094c0 8.476562 6.871094 15.34375 15.34375 15.34375s15.34375-6.867188 15.34375-15.34375v-12.375c15.292969-6.476562 26.125-22.316406 26.125-40.792969 0-24.222656-18.601562-43.925781-41.46875-43.925781zm0 0" fill="%23ffe795"/%3e%3cpath d="m282.125 55.28125c8.472656 0 15.34375-6.871094 15.34375-15.34375 0-8.476562-6.871094-15.347656-15.34375-15.347656h-10.78125v-9.246094c0-8.472656-6.871094-15.34375-15.34375-15.34375v55.28125zm0 0" fill="%23ffd330"/%3e%3cpath d="m271.34375 178.84375v-12.375c15.292969-6.476562 26.125-22.316406 26.125-40.796875 0-24.21875-18.601562-43.921875-41.46875-43.921875v30.6875c5.945312 0 10.78125 5.9375 10.78125 13.234375 0 7.300781-4.835938 13.238281-10.78125 13.238281v55.277344c8.472656 0 15.34375-6.871094 15.34375-15.34375zm0 0" fill="%23ffd330"/%3e%3cpath d="m175.78125 506.78125h-160.4375c-8.472656 0-15.34375-6.867188-15.34375-15.34375v-113.582031c0-8.476563 6.871094-15.347657 15.34375-15.347657h160.4375c8.476562 0 15.34375 6.871094 15.34375 15.347657v113.582031c0 8.476562-6.867188 15.34375-15.34375 15.34375zm0 0" fill="%2385eef2"/%3e%3cpath d="m496.65625 506.78125h-160.4375c-8.476562 0-15.34375-6.867188-15.34375-15.34375v-160.367188c0-8.476562 6.867188-15.347656 15.34375-15.347656h160.4375c8.472656 0 15.34375 6.871094 15.34375 15.347656v160.367188c0 8.476562-6.871094 15.34375-15.34375 15.34375zm0 0" fill="%23ffd330"/%3e%3cpath d="m351.5625 506.78125h-191.125v-256.277344c0-8.472656 6.871094-15.34375 15.34375-15.34375h160.4375c8.472656 0 15.34375 6.871094 15.34375 15.34375zm0 0" fill="%23fc5356"/%3e%3cpath d="m336.21875 235.160156h-80.21875v271.625h95.5625v-256.28125c0-8.472656-6.871094-15.34375-15.34375-15.34375zm0 0" fill="%23f70b57"/%3e%3c/svg%3e') !important;
+    background-color: green;
+}
+</style>
+
+<div class="wo_settings_page wow_content">
+    <span class="setting-general-alert"></span>
+	<div class="avatar-holder my_earnings">
+		<img src="<?php echo $wo['setting']['avatar']?>" alt="<?php echo $wo['setting']['name']?> Profile Picture" class="avatar">
+		<div class="infoz" style="width:100%">
+			<h5 title="<?php echo $wo['setting']['name']?>"><a href="<?php echo Wo_SeoLink('index.php?link1=timeline&u=' . $wo['setting']['username'] . '');?>" data-ajax="?link1=timeline&u=<?php echo $wo['setting']['username'] ?>"><?php echo $wo['setting']['name']?></a></h5>
+			<p><?php echo $wo['lang']['my_earnings'] ?> <?php echo Wo_GetCurrency($wo['config']['ads_currency']) . number_format($wo['setting']['balance'], 2);?>
+			<?php if($wo['setting']['balance'] > 0 && $wo['config']['transfer']==1){ ?>
+			<button onclick="transferWallet()" class="btn btn-primary" style="float:right;">Send To Wallet</button>
+			<?php } ?></p>
+			
+		</div>
+	</div>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title" id="exampleModalLabel">Pay request?</span>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to transfer amount?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" onclick="transferToWallet()" class="btn btn-danger">Yes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<script type="text/javascript">
+
+function transferWallet(){
+    $('#exampleModal').modal('show');
+}
+
+function transferToWallet(){
+      $.ajax({
+    url: Wo_Ajax_Requests_File() + '?f=transfer_wallet',
+    beforeSend: function() {
+      $('.wo_settings_page').find('.add_wow_loader').addClass('btn-loading');
+    },
+    success: function(data) {
+      
+      if (data.status == 200) {
+        $('.setting-general-alert').html('<div class="alert alert-success">' + data.message + '</div>');
+        $('.alert-success').fadeIn('fast');
+            setTimeout(function(){
+       window.location.reload();
+    }, 5000);
+    $('#exampleModal').modal('hide');
+      } else if (data.errors) {
+          var errors = data.errors.join("<br>");
+          $('.setting-general-alert').html('<div class="alert alert-danger">' + errors + '</div>');
+          $('.alert-danger').fadeIn(300);
+      }
+      $('.wo_settings_page').find('.add_wow_loader').removeClass('btn-loading');
+    }
+  });
+}
+
+$(function() {
+
+});
+</script>

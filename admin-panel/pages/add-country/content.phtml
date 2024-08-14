@@ -1,0 +1,278 @@
+<link href="https://vjs.zencdn.net/7.11.4/video-js.css" rel="stylesheet" />
+<div class="container-fluid">
+    <div>
+        <h3>Add New Country</h3>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="#">Home</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="#">Withdrawals</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Add New Country</li>
+            </ol>
+        </nav>
+    </div>
+    <!-- Vertical Layout -->
+    <div class="row">
+        <div class="col-lg-6 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                	<h6 class="card-title">Add New Country</h6>
+                    <form class="newforum" method="POST" id="add-country"> 
+                        <div class="form-group form-float">
+                            <div class="form-line">
+                            	<label class="form-label">Country Name</label>
+                            	<?php 
+                            	$countries = getAllCountries(); ?>
+                            	 <select id="country_name" name="country_name" class="form-control">
+                             <?php	foreach($countries as $country){ ?>
+                                    <option value="<?php echo $country['id'] ?>"><?php echo $country['country'] ?></option>
+                                <? } ?>
+                                </select>
+                            </div>
+                        </div>
+						<div class="row">
+							<div class="col-md-6" style="display:none;">
+								<div class="form-group form-float">
+									<div class="form-line">
+										<label class="form-label">Currency Rate</label>
+										<input type="text" value="0" readonly id="currency_rate" name="currency_rate" class="form-control" >
+									</div>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group form-float">
+									<div class="form-line">
+										<label class="form-label"> Currency Name</label>
+										<input type="text" id="currency_name" name="currency_name" class="form-control">
+									</div>
+								</div>
+							</div>
+							
+							
+						</div>
+						<div class="row">
+						    <div class="col-md-6">
+						    <div class="form-group">
+						        <input type="checkbox" onChange="show_personnel()" id="personnel" class="filled-in" name="personnel">
+                              <label for="personnel">Personnel</label>
+                               
+			                </div>
+			                </div>
+			                <div class="form-group">
+                              <input type="checkbox" onChange="show_bank()" id="bank" class="filled-in" name="bank">
+                              <label for="bank">Bank</label>
+                               
+			                </div>
+						</div>
+						
+						<div class="personnel" style="display:none;">
+						 <div class="card">
+                            <div class="card-body">
+						    <h4>Personnel Info</h4>
+						    <div class="row">
+						    <div class="col-md-12">
+    						    <div class="form-group form-float">
+                                    <div class="form-line">
+                                    	<label class="form-label">Username</label>
+                                        <input onblur="check_username(0,this.value)" type="text" id="username0" name="username[]" class="form-control">
+                                        <span style="color:red;" id="errorspan0"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group form-float">
+									<div class="form-line">
+										<label class="form-label">Phone No</label>
+										<input type="text" id="phone_no0" name="phone_no[]" class="form-control" >
+									</div>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group form-float">
+									<div class="form-line">
+										<label class="form-label"> Limit</label>
+										<input type="text" id="limit0" name="limit[]" class="form-control">
+									</div>
+								</div>
+							</div>
+						</div>
+						<div id="add_more_personnel">
+						</div>
+                    </div>
+                    
+                    <div class="col-md-12">
+                    <button type="button"  onclick="add_more()" class="btn btn-primary btn-sm">+</button>
+                   </div>
+                    <br>
+                </div>
+                </div>
+                        <div class="bank" style="display:none;">
+						 <div class="card">
+                            <div class="card-body">
+						    <h4>Bank Info</h4>
+						   
+						  <div class="row">
+						    <div class="col-md-12">
+    						    <div class="form-group form-float">
+                                    <div class="form-line">
+                                    	<label class="form-label">Bank Name</label>
+                                        <input type="text" id="bank_name0" name="bank_name[]" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group form-float">
+									<div class="form-line">
+										<label class="form-label">Person Name</label>
+										<input type="text" id="person_name" name="person_name[]" class="form-control" >
+									</div>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group form-float">
+									<div class="form-line">
+										<label class="form-label"> Acc No.</label>
+										<input type="text" id="account_no0" name="account_no[]" class="form-control">
+									</div>
+								</div>
+							</div>
+						</div>
+						
+						<div id="add_more_bank">
+						    
+						</div>
+                    </div>
+                    <div class="col-md-12">
+                        
+                    <button type="button"  onclick="add_more_bank()" class="btn btn-primary btn-sm">+</button>
+                    </div>
+                    <br>
+                </div>
+                </div>
+                      
+                        <div class="row">
+                            <div class="clearfix"></div>
+				         <div id="progress" style="display: none">
+				            <span id="percent">0%</span>
+				            <div class="progress">
+				             <div id="bar" class="progress-bar progress-bar-striped active"></div> 
+				            </div>
+				            <div class="clear"></div>
+				         </div>
+                        <br>
+                        <div class="" id="film-alert"></div>
+                        
+                        <button type="submit" id="upload-film" class="btn btn-primary m-t-15 waves-effect">Create Country</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="clearfix"></div>
+    </div>
+    <!-- #END# Vertical Layout -->
+	
+	
+	
+<script>
+    function show_personnel(){
+        if($('#personnel').is(':checked')){
+            $('.personnel').css('display','block');
+        }else{
+            $('.personnel').css('display','none');
+        }
+    }
+    
+    function show_bank(){
+        if($('#bank').is(':checked')){
+            $('.bank').css('display','block');
+        }else{
+            $('.bank').css('display','none');
+        }
+    }
+
+    var add_personnel = 0;
+    var add_bank = 0;
+    function add_more(){
+        add_personnel++;
+        $("#add_more_personnel").append('<div id="per'+add_personnel+'"><div class="row" ><div class="col-md-12"><div class="form-group form-float"><button type="button" onclick="remove_personnel('+add_personnel+')" class="btn btn-primary btn-sm" style="float:right; margin-bottom:5px;"><i class="sub-menu-arrow ti-trash"></i></button><div class="form-line"><label class="form-label">Username</label><input onblur="check_username('+add_personnel+',this.value)"  type="text" id="username'+add_personnel+'" name="username[]" class="form-control"><span style="color:red;" id="errorspan'+add_personnel+'"></span></div></div></div></div><div class="row"><div class="col-md-6"><div class="form-group form-float"><div class="form-line"><label class="form-label">Phone No</label>	<input type="text" id="phone_no'+add_personnel+'" name="phone_no[]" class="form-control" ></div></div></div><div class="col-md-6"><div class="form-group form-float"><div class="form-line">	<label class="form-label"> Limit</label><input type="text" id="limit'+add_personnel+'" name="limit[]" class="form-control"></div></div></div></div></div>');
+    }
+    
+    function remove_personnel(id){
+        $('#per'+id).remove();
+    }
+    
+    function remove_bank(id){
+        $('#bnk'+id).remove();
+    }
+    
+    function add_more_bank(){
+        add_bank++;
+        $("#add_more_bank").append('<div id="bnk'+add_bank+'"><div class="row"><div class="col-md-12"><div class="form-group form-float"><button type="button" onclick="remove_bank('+add_bank+')" class="btn btn-primary btn-sm" style="float:right; margin-bottom:5px;"><i class="sub-menu-arrow ti-trash"></i></button><div class="form-line"><label class="form-label">Bank Name</label><input type="text" id="bank_name'+add_bank+'" name="bank_name[]" class="form-control"></div></div></div></div><div class="row"><div class="col-md-6"><div class="form-group form-float"><div class="form-line"><label class="form-label">Person Name</label>	<input type="text" id="person_name'+add_bank+'" name="person_name[]" class="form-control" ></div></div></div><div class="col-md-6"><div class="form-group form-float"><div class="form-line">	<label class="form-label"> Acc No.</label><input type="text" id="account_no'+add_bank+'" name="account_no[]" class="form-control"></div></div></div></div></div>');
+    }
+
+
+
+	jQuery(document).ready(function($) {
+	   	var bar = $('#bar');
+	    var percent = $('#percent');
+	    var status = $('#status');
+	    
+	    $('#add-country').ajaxForm({
+	      url: Wo_Ajax_Requests_File() + '?f=add-country&s=',
+	      beforeSend: function() {
+	      	var percentVal = '0%';
+	        bar.width(percentVal);
+	        percent.html(percentVal);
+	        $('#upload-film').text('Submitting..');
+	      },
+	      uploadProgress: function (event, position, total, percentComplete) {
+           var percentVal = percentComplete + '%';
+           bar.width(percentVal);
+           $('#progress').slideDown(200);
+           if(percentComplete > 50) {
+             percent.addClass('white');
+           }
+           percent.html(percentVal);
+         },
+	      type:"POST",
+	      success: function(data) {
+	      	$('#upload-film').text('Create Country');
+	      	$("html, body").animate({ scrollTop: 0 }, "slow");
+	        bar.width(0);
+	        percent.html('0%');
+	        $('#progress').slideUp(200);
+	        if (data['status'] == 200) {
+	          $("#film-alert").html('<div class="alert alert-success">'+ data['message'] +'</div>');
+	          $('#add-country').resetForm();
+	        } 
+	        else if (data['message']) {
+	          $("#film-alert").html('<div class="alert alert-danger">' + data['message'] + '</div>');
+	        } 
+	      }});
+	   
+	});
+	
+	function check_username(id,username){
+	     $.post(Wo_Ajax_Requests_File()+"?f=add-country&s=check_username", {username: username}, function (data) {
+           // data = JSON.parse(data);
+        if (data.status == 200) {
+            if(data.result){
+              $('#errorspan'+id).html('');
+            }else{
+                $('#username'+id).val('');
+                $('#errorspan'+id).html('username is invalid');
+            }
+          }
+      });
+	}
+
+
+</script>

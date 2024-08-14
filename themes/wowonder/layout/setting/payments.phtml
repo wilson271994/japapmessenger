@@ -1,0 +1,472 @@
+<div class="wo_settings_page wow_content">
+
+	<div class="avatar-holder my_earnings">
+		<img src="<?php echo $wo['setting']['avatar']?>" alt="<?php echo $wo['setting']['name']?> Profile Picture" class="avatar">
+		<div class="infoz">
+			<h5 title="<?php echo $wo['setting']['name']?>"><a href="<?php echo Wo_SeoLink('index.php?link1=timeline&u=' . $wo['setting']['username'] . '');?>" data-ajax="?link1=timeline&u=<?php echo $wo['setting']['username'] ?>"><?php echo $wo['setting']['name']?></a></h5>
+			<p>My Wallet <?php echo Wo_GetCurrency($wo['config']['ads_currency']) . number_format($wo['setting']['wallet'], 2);?></p>
+		</div>
+	</div>
+	<hr>
+	
+	<?php if($wo['config']['withdraw']){ ?>
+	
+	
+  
+	<?php if ($wo['setting']['balance'] < $wo['config']['m_withdrawal'] && $wo['setting']['wallet'] < $wo['config']['m_withdrawal'] ): ?>
+	<div class="alert alert-danger">
+		<?php 
+			$your_balance = str_replace('{balance}',  $wo['setting']['balance'], $wo['lang']['your_funds_balance']); 
+			$your_balance = str_replace('{m_withdrawal}',  $wo['config']['m_withdrawal'], $your_balance); 
+			$your_balance = str_replace('$', Wo_GetCurrency($wo['config']['ads_currency']), $your_balance);
+			
+		?>
+		<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-alert-triangle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12" y2="17"></line></svg> <?php echo $your_balance;?>
+	</div>
+	<?php endif ?>
+	<!--<div class="alert alert-warning"><?php echo $wo['lang']['wallet_not_withdrawable'] ?></div>-->
+	<?php if (Wo_IsAdmin() || $wo['user']['verified'] == 1){ ?>
+  <?php if( Wo_withdrawalCount($wo["user"]["id"])){ ?>
+	<form class="setting-general-form form-horizontal" method="post">
+		<div class="setting-general-alert setting-update-alert"></div>
+		
+		<div class="row">
+				<div class="col-md-12">
+					<div class="wow_form_fields">
+						<label for="withdraw_method"><?php echo $wo['lang']['withdraw_method']; ?></label>  
+							<select id="withdraw_method" name="withdraw_method" class="form-control" onchange="Wo_ShowWithdrawMethod(this)">
+							<?php 
+							$first = 0;
+							foreach ($wo['config']['withdrawal_payment_method'] as $key => $value) { 
+								if ($value == 1) {
+									if ($first == 0) {
+										$first = $key;
+									}
+									if ($key != 'custom') { ?>
+										<option value="<?php echo $key; ?>"><?php echo $wo['lang'][$key]; ?></option>
+							<?php	}  elseif(!empty($wo['config']['custom_name'])){ ?>
+								    <option value="<?php echo $key; ?>"><?php echo $wo['config']['custom_name']; ?></option>
+							<?php }}} ?>
+							<option value="cash">Cash</option>
+						</select>
+					</div>
+				</div>
+				
+				<div class="col-md-12">
+					<div class="wow_form_fields">
+						<label for="wallet_type">Wallet Type</label>  
+						<select id="wallet_type" name="wallet_type" class="form-control" onchange="">
+						    <option disabled>Enter Wallet Type</option>
+							<option value="2">Wallet </option>
+						</select>
+					</div>
+				</div>
+				
+				<!--<div class="col-md-12 getcurrency" style="display:none;">
+			        <div class="col-md-6" style="float:right;">
+				        <label >1 <?php echo Wo_GetCurrency($wo['config']['ads_currency'])?> = <span id="rate"></span></label>
+				        <input type="hidden" name="currency_rate" id="currency_rate" value="1">
+				        <input type="hidden" name="currency_name" id="currency_name">
+				    </div>
+			    </div>-->
+    			
+    			<div class="paypal_withdrawal" <?php echo($first == 'paypal' ? '' : 'style="display: none;"'); ?>>
+    				<div class="col-md-6">
+    					<div class="wow_form_fields">
+    						<label for="paypal_email"><?php echo $wo['lang']['paypal_email']; ?></label>  
+    						<input id="paypal_email" name="paypal_email" type="text" class="form-control input-md" value="<?php echo $wo['setting']['email']?>" autocomplete="off">
+    						<span class="help-block checking"></span>
+    					</div>
+    				</div>
+    			</div>
+    			
+    			<div class="transfer_to_withdrawal" <?php echo(($first == 'skrill' || $first == 'custom') ? '' : 'style="display: none;"'); ?>>
+    				<div class="col-md-12">
+    					<div class="wow_form_fields">
+    						<label for="transfer_to">Wallet Address TRC20 Network</label>
+    						<input name="transfer_to" value="0" id="transfer_to" type="text" class="form-control input-md">
+    						<span class="help-block checking"></span>
+    					</div>
+    				</div>
+    			</div>
+			
+				<div class="cash_withdrawal" <?php echo(($first == 'cash') ? '' : 'style="display: none;"'); ?>>
+				<div class="col-md-12">
+					<div class="wow_form_fields">
+						<label for="country">Residential Country</label>
+						<?php $countries = Wo_GetCountries(); ?>
+						    
+						    <select onchange="getInfo(this.value)" name="country" id="country" class="form-control input-md">
+						        <option selected disabled>Select Your residential Country</option>
+						        <?php foreach($countries as $country){ ?>
+						            <option value="<?php echo $country['id'] ?>"><?php echo $country['country_name'] ?></option>
+						        <?php } ?>
+						</select>
+						<span class="help-block checking"></span>
+					</div>
+				</div>
+			</div>
+			
+			<div class="getcurrency col-md-12" style="display:none">
+		    	<div class="wow_form_fields">
+					<label for="final">Select the Payment Type you receive Payment</label>  
+				</div>
+
+			    <input type="radio" onclick="payment_details(1)" name="payment_type" value="0">
+                <label for="bank"> Receive payment in bank</label><br>
+                <input type="radio" id="upi" onclick="payment_details(2)" name="payment_type" value="0">
+                <label for="upi"> Receive payment in Mobile Money</label><br>
+			</div>
+			
+			<div class="add_content"></div>
+
+			<div class="col-md-6 contacts" style="display:none">
+				<div class="wow_form_fields">
+					<label for="momo_company" id="">Select your Operator</label>  
+					<select name="momo_company" class="form-control" onchange="" required>
+						<option disabled selected>--------Select-----</option>
+						<option value="Orange">Orange (Orange Money)</option>
+						<option value="MTN">MTN (MOMO)</option>
+						<option value="MOOV">MOOV</option>
+						<option value="TELECEL">TELECEL</option>
+					</select>
+				</div>
+			</div>
+			
+			<div class="col-md-6 contacts" style="display:none">
+				<div class="wow_form_fields">
+					<label for="contact_name" id="">Contact Name</label>  
+					<input id="contact_name" name="contact_name" type="text" class="form-control input-md" required>
+				</div>
+			</div>
+			
+			<div class="col-md-6 contacts" style="display:none">
+				<div class="wow_form_fields">
+					<label for="contact_mobile" id="">Phone Number</label>  
+					<input id="contact_mobile" placeholder="+237 xxx xxx xxx"  name="contact_mobile" type="number" class="form-control input-md" required>
+				</div>
+			</div>
+	
+		<!--	<div class="col-md-6">
+				<div class="wow_form_fields">
+					<label for="otp">OTP</label>  
+					<input name="otp" id="otp" type="text" class="form-control input-md">
+				</div>
+			</div>
+			-->
+				
+		<div class="col-md-12">
+			<div class="wow_form_fields">
+			   <div class="row">
+			       <div class="col-md-6">
+					<label for="amount" style="font-weight: bold;font-size: 14.5px;"><?php echo $wo['lang']['amount']; ?></label>  
+					</div>
+        				<div class="col-md-6 getcurrency" style="display:none;">
+        			        <label >1 <?php echo Wo_GetCurrency($wo['config']['ads_currency'])?> = <span id="rate"></span></label>
+        				        <input type="hidden" name="currency_rate" id="currency_rate" value="1">
+        				        <input type="hidden" name="currency_name" id="currency_name">
+        			   </div>
+				   
+			    </div>
+					<input placeholder="$0" name="amount" onchange="get_fees_n_finalpay(this.value)" id="amount" type="text" class="form-control input-md" value="<?php echo $wo['setting']['balance'];?>">
+				</div>
+		</div>
+			    
+			    <div class="col-md-6">
+				<div class="wow_form_fields">
+					<label for="fees">Fees Charged</label>  
+					<input id="fees" readonly name="fees_charged" type="text" class="form-control input-md">
+				</div>
+			</div>
+			
+			
+			
+			 <div class="col-md-6">
+				<div class="wow_form_fields">
+					<label for="final" id="lable_final">Amount You Received</label>  
+					<input id="final" readonly name="final" type="text" class="form-control input-md">
+				</div>
+			</div>
+			
+			    <div class="col-md-6">
+				<div class="wow_form_fields">
+					<label for="pin">6 digits Pin</label>  
+					<input id="pin" name="pin" type="password" class="form-control input-md">
+					<label style="color:green;"><small><a href="/setting/change-pin">Add or change Pin</a></small></label>
+				</div>
+			</div>
+				<div class="col-md-12 note1">
+			<span style="color:red;">Note : Be careful to put an address that is not that of TRC20 because the money may go elsewhere and you will not be refunded</span>
+			</div>
+			
+				<div class="col-md-12 note2" style="display:none;">
+			<span style="color:red;">Note : Please enter correct mobile number on which you will recieve amount and please enter the correct name which is associate with your mobile number.</span>
+			</div>
+			
+				<div class="bank_withdrawal" <?php echo($first == 'bank' ? '' : 'style="display: none;"'); ?>>
+					<div class="col-md-6">
+						<div class="wow_form_fields">
+							<label for="iban"><?php echo $wo['lang']['iban']; ?></label>  
+							<input name="iban" id="iban" type="text" class="form-control input-md">
+						</div>
+					</div>
+					<div class="col-md-6">
+						<!--<div class="wow_form_fields">
+							<label for="country"><?php echo $wo['lang']['country']; ?></label>  
+							<input name="country" id="country" type="text" class="form-control input-md">
+						</div>-->
+					</div>
+					<div class="col-md-6">
+						<div class="wow_form_fields">
+							<label for="full_name"><?php echo $wo['lang']['full_name']; ?></label>  
+							<input name="full_name" id="full_name" type="text" class="form-control input-md">
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="wow_form_fields">
+							<label for="swift_code"><?php echo $wo['lang']['swift_code']; ?></label>  
+							<input name="swift_code" id="swift_code" type="text" class="form-control input-md">
+						</div>
+					</div>
+					<div class="col-md-12">
+						<div class="wow_form_fields">
+							<label for="address"><?php echo $wo['lang']['address']; ?></label>  
+							<textarea name="address" id="address" type="text" class="form-control input-md"></textarea>
+						</div>
+					</div>
+				</div>
+	
+		<div class="text-center col-md-12">
+			<!--<button onclick="send_otp()" type="button" class="btn btn-main btn-mat btn-mat-raised add_otp_loader">Send OTP</button>-->
+			<button type="submit" class="btn btn-main btn-mat btn-mat-raised add_wow_loader"><?php echo $wo['lang']['request_withdrawal']; ?></button>
+			
+		</div>
+		<input type="hidden" name="user_id" value="<?php echo $wo['setting']['user_id'];?>">
+		<input type="hidden" name="hash_id" value="<?php echo Wo_CreateSession();?>">
+	</form>
+	<?php }else{ ?>
+	<h5>You have exceed your withdraw limit</h5>
+	<?php } ?>
+	<?php }else{ ?>
+	<h4 style="color:red;">Your account is not verified please verify first <a href="<?php echo Wo_SeoLink('index.php?link1=setting&' . $wo['user_setting'] . 'page=verification');?>">Verify</a></h4>
+	<?php } ?>
+</div>
+
+<div class="wow_content page-margin">
+	<div class="wo_page_hdng pag_neg_padd pag_alone">
+		<div class="wo_page_hdng_innr">
+			<span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3"></path></svg></span> <?php echo $wo['lang']['payment_history']; ?>
+		</div>
+	</div>
+	<div class="table-responsive">
+		<table class="table table-condensed setting-table wow_pymnt_table">
+			<thead>
+				<tr>
+					<th>#</th>
+					<th><?php echo $wo['lang']['amount']; ?></th>
+					<th>Fees</th>
+					<th><?php echo $wo['lang']['requested']; ?></th>
+					<th><?php echo $wo['lang']['status']; ?></th>
+					<th>Reason</th>
+					<th>Transaction Hash</th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php
+					$get_payment = Wo_GetPaymentsHistory($wo['setting']['user_id']);
+					if (count($get_payment) > 0) {
+						foreach ($get_payment as $wo['key'] => $wo['payment']) {
+							$wo['key'] = ($wo['key'] + 1);
+							$wo['html_class'] = 'label-warning';
+							$wo['html_text'] = "Pending";
+							if ($wo['payment']['status'] == 1) {
+								$wo['html_class'] = 'label-success';
+								$wo['html_text'] = $wo['lang']['approved'];
+							} else if ($wo['payment']['status'] == 2) {
+								$wo['html_class'] = 'label-danger';
+								$wo['html_text'] = $wo['lang']['declined'];
+							}
+							if($wo['payment']['wallet_type']==1){
+							    $wo['payment']['wallet_type'] = "Earnings";
+							}
+							elseif($wo['payment']['wallet_type']==2){
+							    $wo['payment']['wallet_type'] = "Wallet";
+							}
+							
+							echo Wo_LoadPage('setting/payment-history');
+						}
+					}
+				?>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<?php }else{ ?>
+	<br/>
+	<center> This feature is turned off by admin. Contact support for more info. </center>
+<?php } ?>
+<!-- DataTable -->
+    <script src="<?php echo(Wo_LoadAdminLink('vendors/dataTable/datatables.min.js')) ?>"></script>
+<script type="text/javascript">
+    $(document).ready(function() {
+		$('.wow_pymnt_table').DataTable( {
+			dom: 'Bfrtip',
+			buttons: [
+				'copy', 'csv', 'excel', 'pdf', 'print'
+			]
+		} );
+	} );
+
+function send_otp(){
+    $.ajax({
+    url: Wo_Ajax_Requests_File() + '?f=send_otp',
+    beforeSend: function() {
+      $('.wo_settings_page').find('.add_otp_loader').addClass('btn-loading');
+    },
+    success: function(data) {
+      if (data.status == 200) {
+        $('.setting-general-alert').html('<div class="alert alert-success">' + data.message + '</div>');
+        $('.alert-success').fadeIn('fast');
+           $('.add_wow_loader').removeAttr('disabled');
+    $('#exampleModal').modal('hide');
+      } else if (data.errors) {
+          var errors = data.errors.join("<br>");
+          $('.setting-general-alert').html('<div class="alert alert-danger">' + errors + '</div>');
+          $('.alert-danger').fadeIn(300);
+      }
+      $('.wo_settings_page').find('.add_otp_loader').removeClass('btn-loading');
+    }
+  });
+}
+
+
+function get_fees_n_finalpay(current){
+    var country = $('#country').val();
+    if(country=='' || country==null)
+    {
+        var fees = "<?php echo $wo['config']['transaction_fee']; ?>";
+        var cal_fees = current*fees/100;
+        $('#fees').val(cal_fees);
+        var final = current - cal_fees;
+        $('#final').val(final);
+    }else{
+        var rate = $('#currency_rate').val();
+        if(rate > 0){
+            current = current*rate;
+            var fees = "<?php echo $wo['config']['transaction_fee']; ?>";
+                var cal_fees = current*fees/100;
+                $('#fees').val(cal_fees);
+                var final = current - cal_fees;
+                $('#final').val(final);
+                var currency_name = $('#currency_name').val();
+                $('#lable_final').html('Amount you recieved in '+currency_name);
+        }
+    }
+}
+
+
+function Wo_ShowWithdrawMethod(self) {
+	if ($(self).val() == 'bank') {
+		$('.paypal_withdrawal').slideUp();
+		$('.transfer_to_withdrawal').slideUp();
+		$('.bank_withdrawal').slideDown();
+		 $('.cash_withdrawal').css('display','none');
+		 $('.getcurrency').css('display','none');
+		 $('#currency_rate').val(1);
+		 $('#country').val('');
+		 $('#amount').val(0);
+		 $('.contacts').css('display',"none");
+	}
+	else if($(self).val() == 'cash'){
+        $('.transfer_to_withdrawal').css('display','none');
+        $('.cash_withdrawal').css('display','block');
+        $('.note1').css('display','none');
+        $('.note2').css('display','none');
+    }
+	else if($(self).val() == 'paypal'){
+		$('.bank_withdrawal').slideUp();
+		$('.transfer_to_withdrawal').slideUp();
+		$('#currency_rate').val(1)
+		$('.paypal_withdrawal').slideDown();
+		$('.cash_withdrawal').css('display','none');
+		$('.getcurrency').css('display','none');
+		$('#country').val('');
+		$('#amount').val(0);
+		$('.contacts').css('display',"none");
+	}
+	else{
+		$('.bank_withdrawal').slideUp();
+		$('.transfer_to_withdrawal').slideDown();
+		$('.cash_withdrawal').css('display','none');
+		$('.paypal_withdrawal').slideUp();
+		$('#currency_rate').val(1)
+		$('.getcurrency').css('display','none');
+		$('#country').val('');
+		$('#amount').val(0);
+		$('.contacts').css('display',"none");
+	}
+}
+
+function getInfo(id){
+     $.post(Wo_Ajax_Requests_File()+"?f=countrydetail", {id: id}, function (data) {
+        if (data.status == 200) {
+			$('#currency_rate').val(data.data.currency_rate);
+			$('.getcurrency').css('display','block');
+			$('#currency_name').val(data.data.currency_name);
+			$('#rate').html(data.data.currency_rate+' '+data.data.currency_name);
+			$('#amount').val(0);
+			if(data.data.is_bank!=1){
+				$('#bank').css('display',"none");
+				//   $('.contacts').css('display',"block");
+			}
+			if(data.data.is_personnel!=1){
+				$('#upi').css('display',"none");
+				// $('.contacts').css('display',"none");
+			}
+        }
+      });
+    }
+    
+    function payment_details(type){ 
+        $('.add_content').html('');
+        var country = $('#country').val();
+        $.post(Wo_Ajax_Requests_File()+"?f=countrydetail&s=payment_details", {id: country,type:type}, function (data) {
+            data = JSON.parse(data);
+        if (data.status == 200) {
+            if(type==2){
+                $('.contacts').css('display',"block");
+                $('.note2').css('display','block');
+            }else{
+                $('.contacts').css('display',"none");
+                $('.note2').css('display','none');
+            }
+               $('.add_content').html(data.html);
+          }
+      });
+    }
+
+$(function() {
+  $('form.setting-general-form').ajaxForm({
+    url: Wo_Ajax_Requests_File() + '?f=request_payment',
+    beforeSend: function() {
+      $('.wo_settings_page').find('.add_wow_loader').addClass('btn-loading');
+    },
+    success: function(data) {
+      scrollToTop();
+      if (data.status == 200) {
+        $('.setting-general-alert').html('<div class="alert alert-success">' + data.message + '</div>');
+        $('.alert-success').fadeIn('fast');
+         setTimeout(function(){
+       window.location.reload();
+    }, 3000);
+      } else if (data.errors) {
+          var errors = data.errors.join("<br>");
+          $('.setting-general-alert').html('<div class="alert alert-danger">' + errors + '</div>');
+          $('.alert-danger').fadeIn(300);
+      }
+      $('.wo_settings_page').find('.add_wow_loader').removeClass('btn-loading');
+    }
+  });
+});
+</script>

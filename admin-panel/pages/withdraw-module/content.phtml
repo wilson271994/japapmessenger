@@ -1,0 +1,146 @@
+<div class="container-fluid">
+    <div>
+        <h3>Withdraw Module ON/OFF</h3>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="#">Home</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="#">API Settings</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Withdraw Module ON/OFF</li>
+            </ol>
+        </nav>
+    </div>
+    <!-- Vertical Layout -->
+    <div class="row">
+        <div class="col-lg-6 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Withdraw Module ON/OFF</h6>
+                   
+                    <div class="email-settings-alert"></div>
+                    <form class="email-settings" method="POST">
+                      
+                      <div class="float-left">
+                          <label for="withdraw" class="main-label">Withdraw</label>
+                          <br><small class="admin-info">Enable this feature and users can withdraw their wallet income.</small>
+                      </div>
+                      <div class="form-group float-right switcher">
+                          <input type="hidden" name="withdraw" value="0" />
+                          <input type="checkbox" name="withdraw" id="chck-withdraw" value="1" <?php echo ($wo['config']['withdraw'] == 1) ? 'checked': '';?>>
+                          <label for="chck-withdraw" class="check-trail"><span class="check-handler"></span></label>
+                      </div>
+                      <div class="clearfix"></div>
+                      <hr>
+                      
+                      <div class="float-left">
+                          <label for="transfer" class="main-label">Transfer </label>
+                          <br><small class="admin-info">Enable this feature and users can tranfer wallet amount to any other user wallet</small>
+                      </div>
+                      <div class="form-group float-right switcher">
+                          <input type="hidden" name="transfer" value="0" />
+                          <input type="checkbox" name="transfer" id="chck-transfer" value="1" <?php echo ($wo['config']['transfer'] == 1) ? 'checked': '';?>>
+                          <label for="chck-transfer" class="check-trail"><span class="check-handler"></span></label>
+                      </div>
+                      <div class="clearfix"></div>
+                      <hr>
+                      
+                      <div class="float-left">
+                          <label for="deposit" class="main-label">Deposit </label>
+                          <br><small class="admin-info">Enable this feature and users can deposit fund to his wallet</small>
+                      </div>
+                      <div class="form-group float-right switcher">
+                          <input type="hidden" name="deposit" value="0" />
+                          <input type="checkbox" name="deposit" id="chck-deposit" value="1" <?php echo ($wo['config']['deposit'] == 1) ? 'checked': '';?>>
+                          <label for="chck-deposit" class="check-trail"><span class="check-handler"></span></label>
+                      </div>
+                      <div class="clearfix"></div>
+                      <hr>
+                      
+                      
+                        <input type="hidden" name="hash_id" value="<?php echo Wo_CreateSession();?>">
+						<div></div>
+                    </form>
+                </div>
+            </div>
+			
+        </div>
+
+       
+        <div class="clearfix"></div>
+    </div>
+    <!-- #END# Vertical Layout -->
+<script>
+
+$(function() {
+    $('.switcher input[type=checkbox]').click(function () {
+        setToTrue = 0;
+        if ($(this).is(":checked") === true) {
+            setToTrue = 1;
+        }
+        var configName = $(this).attr('name');
+        var hash_id = $('input[name=hash_id]').val();
+        var objData = {};
+        if (configName == 'redis') { 
+            setToTrue = 'N';
+            if ($(this).is(":checked") === true) {
+              setToTrue = 'Y';
+            }
+        }
+        objData[configName] = setToTrue;
+        objData['hash_id'] = hash_id;
+        $.post( Wo_Ajax_Requests_File() + '?f=admin_setting&s=update_general_setting', objData);
+    });
+
+    var setTimeOutColor = setTimeout(function (){});
+    $('select').on('change', function() {
+         clearTimeout(setTimeOutColor);
+        var thisElement = $(this);
+        var configName = thisElement.attr('name');
+        var hash_id = $('input[name=hash_id]').val();
+        var objData = {};
+        objData[configName] = this.value;
+        objData['hash_id'] = hash_id;
+        thisElement.addClass('warning');
+        $.post( Wo_Ajax_Requests_File() + '?f=admin_setting&s=update_general_setting', objData, function (data) {
+            if (data.status == 200) {
+                thisElement.removeClass('warning');
+                thisElement.addClass('success');
+            } else {
+                thisElement.addClass('error');
+            }
+            var setTimeOutColor = setTimeout(function () {
+                thisElement.removeClass('success');
+                thisElement.removeClass('warning');
+                thisElement.removeClass('error');
+            }, 2000);
+        });
+    });
+    $('input[type=text], input[type=number]').on('input', delay(function() {
+            clearTimeout(setTimeOutColor);
+            var thisElement = $(this);
+            var configName = thisElement.attr('name');
+            var hash_id = $('input[name=hash_id]').val();
+            var objData = {};
+            objData[configName] = this.value;
+            objData['hash_id'] = hash_id;
+            thisElement.addClass('warning');
+            $.post( Wo_Ajax_Requests_File() + '?f=admin_setting&s=update_general_setting', objData, function (data) {
+                if (data.status == 200) {
+                    thisElement.removeClass('warning');
+                    thisElement.addClass('success');
+                } else {
+                    thisElement.addClass('error');
+                }
+                var setTimeOutColor = setTimeout(function () {
+                    thisElement.removeClass('success');
+                    thisElement.removeClass('warning');
+                    thisElement.removeClass('error');
+                }, 2000);
+                //thisElement.focus();
+            });
+    }, 500));
+});
+</script>
