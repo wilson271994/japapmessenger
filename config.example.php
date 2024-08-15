@@ -18,7 +18,7 @@ $sql_db_pass = "password";
 $sql_db_name = "bdtask_japap";
 
 // Site URL
-$site_url = "https://japap.test"; // e.g (http://example.com)
+$site_url = "https://japap.test:8443"; // e.g (http://example.com)
 
 $auto_redirect = true;
 
