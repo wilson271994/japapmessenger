@@ -108,7 +108,6 @@ class ShurjoPay extends ShurjoPayAbstract
             'value3' => $extraValue3,
             'value4' => $extraValue4,
         ];
-
         // Send request
         $this->responses['checkout'] = $this->sendRequest('secret-pay', payload: $this->payload);
 
