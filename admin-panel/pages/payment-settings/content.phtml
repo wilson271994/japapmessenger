@@ -1015,41 +1015,48 @@
                     </form>
                 </div>
             </div>
-            <!-- sslcommerz start configure -->
+            <!-- shurjopay start configure -->
             <div class="card">
-                <div class="card-body">
-                    <h6 class="card-title">Configure sslcommerz Payment Method</h6>
-                    <form class="sslcommerz-settings" method="POST">
+                <div class="card-body text-capitalize">
+                    <h6 class="card-title">Configure shurjopay Payment Method</h6>
+                    <form class="shurjopay-settings" method="POST">
                         <div class="float-left">
-                            <label for="sslcommerz_payment" class="main-label">sslcommerz Payment Method</label>
-                            <br><small class="admin-info">Get paid by sslcommerz payment provider.</small>
+                            <label for="shurjopay_payment" class="main-label">shurjopay Payment Method</label>
+                            <br><small class="admin-info">Get paid by shurjopay payment provider.</small>
                         </div>
                         <div class="form-group float-right switcher">
-                            <input type="hidden" name="sslcommerz_payment" value="0" />
-                            <input type="checkbox" name="sslcommerz_payment" id="chck-sslcommerz_payment" value="1" <?php echo ($wo['config']['sslcommerz_payment'] == 'yes') ? 'checked' : ''; ?>>
-                            <label for="chck-sslcommerz_payment" class="check-trail"><span class="check-handler"></span></label>
+                            <input type="hidden" name="shurjopay_payment" value="0" />
+                            <input type="checkbox" name="shurjopay_payment" id="chck-shurjopay_payment" value="1" <?php echo ($wo['config']['shurjopay_payment'] == 'yes') ? 'checked' : ''; ?>>
+                            <label for="chck-shurjopay_payment" class="check-trail"><span class="check-handler"></span></label>
                         </div>
                         <div class="clearfix"></div>
-                        <label for="sslcommerz_mode">Test mode</label>
-                        <select class="form-control show-tick" id="sslcommerz_mode" name="sslcommerz_mode">
-                            <option value="live" <?php echo ($wo['config']['sslcommerz_mode'] == 'live') ? 'selected' : ''; ?>>Live</option>
-                            <option value="sandbox" <?php echo ($wo['config']['sslcommerz_mode'] == 'sandbox') ? 'selected' : ''; ?>>Test</option>
+                        <label for="shurjopay_mode">Test mode</label>
+                        <select class="form-control show-tick" id="shurjopay_mode" name="shurjopay_mode">
+                            <option value="live" <?php echo ($wo['config']['shurjopay_mode'] == 'live') ? 'selected' : ''; ?>>Live</option>
+                            <option value="sandbox" <?php echo ($wo['config']['shurjopay_mode'] == 'sandbox') ? 'selected' : ''; ?>>Test</option>
                         </select>
                         <small class="admin-info">Choose the mode your application is using, for testing use the SandBox mode.</small>
                         <div class="clearfix"></div>
                         <hr>
                         <div class="form-group form-float">
                             <div class="form-line">
-                                <label class="form-label">sslcommerz Store ID</label>
-                                <input type="text" id="sslcommerz_store_id" name="sslcommerz_store_id" class="form-control" value="<?php echo $wo['config']['sslcommerz_store_id']; ?>">
-                                <small class="admin-info">Your sslcommerz Store ID.</small>
+                                <label class="form-label">shurjopay Username</label>
+                                <input type="text" id="shurjopay_username" name="shurjopay_username" class="form-control" value="<?php echo $wo['config']['shurjopay_username']; ?>">
+                                <small class="admin-info">Your shurjopay Username.</small>
                             </div>
                         </div>
                         <div class="form-group form-float">
                             <div class="form-line">
-                                <label class="form-label">sslcommerz Store Password</label>
-                                <input type="text" id="sslcommerz_store_password" name="sslcommerz_store_password" class="form-control" value="<?php echo $wo['config']['sslcommerz_store_password']; ?>">
-                                <small class="admin-info">Your sslcommerz Store Password.</small>
+                                <label class="form-label">shurjopay Password</label>
+                                <input type="text" id="shurjopay_password" name="shurjopay_password" class="form-control" value="<?php echo $wo['config']['shurjopay_password']; ?>">
+                                <small class="admin-info">Your shurjopay Password.</small>
+                            </div>
+                        </div>
+                        <div class="form-group form-float">
+                            <div class="form-line">
+                                <label class="form-label">shurjopay merchant prefix</label>
+                                <input type="text" id="shurjopay_merchant_prefix" name="shurjopay_merchant_prefix" class="form-control" value="<?php echo $wo['config']['shurjopay_merchant_prefix']; ?>">
+                                <small class="admin-info">Your shurjopay merchant prefix.</small>
                             </div>
                         </div>
                     </form>
@@ -1099,7 +1106,7 @@
                     configName == 'razorpay_payment' ||
                     configName == 'cashfree_payment' ||
                     configName == 'paysera_payment' ||
-                    configName == 'sslcommerz_payment'
+                    configName == 'shurjopay_payment'
                 ) {
                     setToTrue = 'no';
                     if ($(this).is(":checked") === true) {

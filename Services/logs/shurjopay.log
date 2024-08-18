@@ -1,0 +1,6 @@
+[2024-08-18 05:22:30] ERROR: Could not resolve host: secret-pay
+[2024-08-18 05:22:30] ERROR: Could not resolve host: secret-pay
+[2024-08-18 05:25:10] ERROR: Callback URL is required
+[2024-08-18 05:25:11] ERROR: Callback URL is required
+[2024-08-18 05:32:49] ERROR: Failed to connect to sandbox.shurjopayment.com port 443 after 110 ms: No route to host
+[2024-08-18 05:32:53] ERROR: Failed to connect to sandbox.shurjopayment.com port 443 after 3171 ms: No route to host
