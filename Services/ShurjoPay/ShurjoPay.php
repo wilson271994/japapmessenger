@@ -72,7 +72,7 @@ class ShurjoPay extends ShurjoPayAbstract
         ?string $shippingCountry = null,
         ?string $receivedPersonName = null,
         ?string $shippingPhoneNumber = null,
-        string $currency = 'BDT',
+        string $currency = 'USD',
         ?string $extraValue1 = null,
         ?string $extraValue2 = null,
         ?string $extraValue3 = null,

@@ -42,7 +42,7 @@ if ($f == 'shurjopay') {
 			$verify = $shurjoPay->verify($queryParams['order_id']);
 			if ($verify['sp_code'] == 1000) {
 				if (! empty($user)) {
-					$amount = $verify['received_amount'];
+					$amount = $verify['amount'];
 					$db->where('user_id', $user->user_id)->update(T_USERS, array(
 						'wallet' => $db->inc($amount)
 					));
