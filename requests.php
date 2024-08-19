@@ -40,6 +40,7 @@ $allow_array     = array(
     'fluttewave',
     'fortumo',
     'aamarpay',
+    'shurjopay',
     'pay_with_bitcoin',
 );
 if ($f == 'certification' && $s == 'download_user_certification' && !empty($_GET['id']) && is_numeric($_GET['id']) && $_GET['id'] > 0) {
@@ -93,6 +94,7 @@ $non_login_array = array(
     'fluttewave',
     'fortumo',
     'aamarpay',
+    'shurjopay',
     'pay_with_bitcoin',
     'resend_two_factor',
     'cashfree',
@@ -111,11 +113,11 @@ if ($wo['config']['membership_system'] == 1) {
     $non_login_array[] = 'stripe';
 }
 if (!in_array($f, $allow_array)) {
-    if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])){
-        if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest'){
+    if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+        if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest') {
             exit("Restrcited Area");
         }
-    }else{
+    } else {
         exit("Restrcited Area");
     }
 }
@@ -139,8 +141,7 @@ if ($f != 'admin_setting' && $f != 'admincp') {
 }
 if (file_exists('xhr/' . $f . '.php') && in_array($f . '.php', $files)) {
     include 'xhr/' . $f . '.php';
-}
-elseif (!empty($_GET['mode_type']) && in_array($_GET['mode_type'], array('linkedin','instagram'))) {
+} elseif (!empty($_GET['mode_type']) && in_array($_GET['mode_type'], array('linkedin', 'instagram'))) {
     include 'xhr/modes/' . Wo_Secure($_GET['mode_type']) . '.php';
 }
 mysqli_close($sqlConnect);

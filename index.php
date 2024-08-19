@@ -1,4 +1,15 @@
 <?php
+// require_once __DIR__ . '/Services/ShurjoPay/ShurjoPay.php';
+
+// $surjoPay = new ShurjoPay();
+// $surjoPay->checkout(
+//     'TXN123456',
+//     100.00,
+//     'https://example.com/callback',
+//     'John Doe'
+// );
+// $surjoPay->redirect();
+// die();
 // +--------------------------------------\----------------------------------+
 // | @author Deen Doughouz (DoughouzForest)
 // | @author_url 1: http://www.wowonder.com
