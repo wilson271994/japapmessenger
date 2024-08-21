@@ -2878,7 +2878,6 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
                 $reason = $_GET['reason'];
                 $update = mysqli_query($sqlConnect, "UPDATE " . T_A_REQUESTS . " SET status = '2', reason='".$reason."' WHERE id = {$id}");
                 if ($update) {
-                    //send email notification
                     $body                    = Wo_LoadPage('emails/payment-declined');
                     $body                    = str_replace('{{name}}', $get_payment_info['user']['name'], $body);
                     $body                    = str_replace('{{amount}}', $get_payment_info['amount'], $body);
@@ -2895,13 +2894,13 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
                     );
                     $send_message            = Wo_SendMessage($send_message_data);
                     if($send_message){
-                        if($get_payment_info['wallet_type'] == 1){
-                           // restaure wallet customer balance
+                        if($get_payment_info['wallet_type']==2){
+                           // echo "HELLO";
                            $notes = "Your Withdrawal request is rejected. Please check payment history for more";
-                           $full_amount = $get_payment_info['full_amount'] ;
+                           $amount = $get_payment_info['amount'] ;
                          
-                           Wo_UpdateWallet($get_payment_info['user_id'], $full_amount, $get_payment_info['fees'], '+', $notes);
-                            $data['status'] = 200; 
+                           Wo_UpdateWallet($get_payment_info['user_id'], $amount, '+',$notes,$get_payment_info['fees']);
+                            $data['status'] = 200;
                         }/*else{
                            // echo "REJECT";
                             Wo_UpdateBalance($get_payment_info['user_id'], $get_payment_info['amount'], '-','withdrawal');

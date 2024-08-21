@@ -1,6 +1,6 @@
 <?php if (Wo_IsAdmin()) {
-	header('Location: ' . $wo['config']['site_url'] . '/admincp/verifications_requests');
-	exit();
+   header('Location: ' . $wo['config']['site_url'] . '/admincp/verifications_requests');
+   exit();
 } ?>
 
 <div class="wo_settings_page wow_content">
@@ -38,29 +38,18 @@
 			<?php echo $wo['lang']['verification_complete']; ?> 
 		</h4>
 	</div>
-	<?php else: ?> 
+	<?php else: ?>
 	<form action="#" method="post" class="form-horizontal setting-verification-form">
 		<div id="verificate-user-alert"></div>
-		<div class="verificationpolicy">
-			<p>
-				1- A Passport or CNI. Kindly film the page containing the personal information, this information must be legible. <br>
-				2- A Selfie with this same document (Passport or CNI) Clearly legible. <br>
-				3- A 4X4 photo of you. 
-			</p>
-		</div>
+		
 		<div class="wow_form_fields">
-			<label for="name">Full Name <span class="asterisk">*</span></label>  
+			<label for="name">Full Name</label>  
 			<input id="name" name="name" type="text" class="form-control input-md">
 		</div>
 		<div class="wow_form_fields">
-			<label for="text">CNI or PASSPORT number <span class="asterisk">*</span></label>  
-			<input type="text" name="nid_number" class="form-control">
+			<label for="text">Number of your CNI or PASSPORT</label>  
+			<input type="text" name="text" class="form-control" id="text" rows="4">
 		</div>
-		<div class="wow_form_fields">
-			<label for="text">CNI or PASSPORT expired date <span class="asterisk">*</span></label>  
-			<input type="date" name="expired_date" class="form-control">
-		</div>
-		
 		<div class="wow_form_fields mb-0">
 			<label for="text">CNI or PASSPORT</label>  
 			<span class="help-block"></span>
@@ -68,30 +57,14 @@
 		
 		<div class="select-user-verification-data">
 			<div class="select-user-verification-photos">
-				<div class="pull-left text-center" id="verif-selfie">
-					<div class="blockverficationitem">
-						Selfie with PASSPORT or CNI <span class="asterisk">*</span>
-						<img src="<?php echo $wo['config']['theme_url'];?>/img/selfie.jpg" alt="">
-					</div>
-				</div>
 				<div class="pull-left text-center" id="verif-id">
-					<div class="blockverficationitem">
-						PASSPORT or CNI Cover page <span class="asterisk">*</span>
-						<img src="<?php echo $wo['config']['theme_url'];?>/img/front.jpg" alt="">
+					<div class="empty_state">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M14,17H7V15H14M17,13H7V11H17M17,9H7V7H17M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z" fill="currentColor"></path></svg> Front photo of CNI or PASSPORT
 					</div>
 				</div>
-			</div>
-			<div class="select-user-verification-photos">
-				<div class="pull-left text-center" id="verif-photo">
-					<div class="blockverficationitem">
-						PASSPORT CNI Data Page <span class="asterisk">*</span>
-						<img src="<?php echo $wo['config']['theme_url'];?>/img/back.jpg" alt="">
-					</div>
-				</div>
-				<div class="pull-left text-center" id="verif-pp4x4">
-					<div class="blockverficationitem">
-						Selfie with size 4X4 <span class="asterisk">*</span>
-						<img src="<?php echo $wo['config']['theme_url'];?>/img/selfiealone.png" alt="">
+				<div class="pull-right text-center" id="verif-photo">
+					<div class="empty_state">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M4,5H7L9,3H15L17,5H20A2,2 0 0,1 22,7V19A2,2 0 0,1 20,21H4A2,2 0 0,1 2,19V7A2,2 0 0,1 4,5M16,17V16C16,14.67 13.33,14 12,14C10.67,14 8,14.67 8,16V17H16M12,9A2,2 0 0,0 10,11A2,2 0 0,0 12,13A2,2 0 0,0 14,11A2,2 0 0,0 12,9Z" fill="currentColor"></path></svg>Back of the CNI or PASSPORT
 					</div>
 				</div>
 			</div>
@@ -102,67 +75,49 @@
 			<button type="submit" class="btn btn-main btn-mat btn-mat-raised add_wow_loader"><?php echo $wo['lang']['send']; ?></button>
 		</div>
 
-		<input type="file" name="selfie" class="hidden" id="select-user-selfie" >
 		<input type="file" name="passport" class="hidden" id="select-passport-photo" >
 		<input type="file" name="photo" class="hidden" id="select-user-photo" >
-		<input type="file" name="pp4x4" class="hidden" id="select-user-pp4x4" >
-
 		<input type="reset" class="hidden" id="reset-verification-request">
 	</form>
 	<?php endif; ?>
 </div>
+<script src="<?php echo $wo['config']['theme_url'];?>/javascript/autosize.min.js"></script>
 <script>
-	jQuery(document).ready(function($) {
-		$("#text").autogrow({vertical: true, horizontal: false});
+   jQuery(document).ready(function($) {
+      $("#text").autogrow({vertical: true, horizontal: false});
 
-		$("#verif-selfie").click(function(event) {
-			$("#select-user-selfie").trigger('click');
-		});
+      $("#verif-id").click(function(event) {
+         $("#select-passport-photo").trigger('click');
+      });
 
-		$("#verif-id").click(function(event) {
-			$("#select-passport-photo").trigger('click');
-		});
+      $("#verif-photo").click(function(event) {
+         $("#select-user-photo").trigger('click');
+      });
 
-		$("#verif-photo").click(function(event) {
-			$("#select-user-photo").trigger('click');
-		});
+      $("#select-passport-photo").change(function(event) {
+         $("#verif-id").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture' class='responsive-img'>")
+      });
 
-		$("#verif-pp4x4").click(function(event) {
-			$("#select-user-pp4x4").trigger('click');
-		});
+      $("#select-user-photo").change(function(event) {
+         $("#verif-photo").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture' class='responsive-img'>")
+      });
 
-		$("#select-user-selfie").change(function(event) {
-			$("#verif-selfie").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture' class='responsive-img'>")
-		});
-
-		$("#select-passport-photo").change(function(event) {
-			$("#verif-id").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture' class='responsive-img'>")
-		});
-
-		$("#select-user-photo").change(function(event) {
-			$("#verif-photo").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture' class='responsive-img'>")
-		});
-
-		$("#select-user-pp4x4").change(function(event) {
-			$("#verif-pp4x4").html("<img src='" + window.URL.createObjectURL(this.files[0]) + "' alt='Picture' class='responsive-img'>")
-		});
-
-		$(".setting-verification-form").ajaxForm({
-			url: Wo_Ajax_Requests_File() + '?f=verificate-user',
-			beforeSend: function() {
-				$('.wo_settings_page').find('.add_wow_loader').addClass('btn-loading');
-			},
-			success: function(data) {
-				scrollToTop();
-				if (data['status'] == 200) {
-					$("#verificate-user-alert").html('<div class="alert alert-success">'+ data['message'] +'</div>');
-					window.location = data['url'];
-				}
-				else {
-					$("#verificate-user-alert").html('<div class="alert alert-danger">' + data['message'] + '</div>');
-				} 
-				$('.wo_settings_page').find('.add_wow_loader').removeClass('btn-loading');
-			}
-		});
-	});
+      
+      $(".setting-verification-form").ajaxForm({
+         url: Wo_Ajax_Requests_File() + '?f=verificate-user',
+         beforeSend: function() {
+           $('.wo_settings_page').find('.add_wow_loader').addClass('btn-loading');
+         },
+         success: function(data) {
+           scrollToTop();
+           if (data['status'] == 200) {
+             $("#verificate-user-alert").html('<div class="alert alert-success">'+ data['message'] +'</div>');
+             window.location = data['url'];
+           }
+           else {
+             $("#verificate-user-alert").html('<div class="alert alert-danger">' + data['message'] + '</div>');
+           } 
+           $('.wo_settings_page').find('.add_wow_loader').removeClass('btn-loading');
+      }});
+   });
 </script>

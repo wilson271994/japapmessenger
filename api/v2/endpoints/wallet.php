@@ -14,9 +14,7 @@ $response_data = array(
 
 $required_fields =  array(
                         'send',
-                        'top_up',
-                        'history',
-                        'mobilemoney_to_wallet'
+                        'top_up'
                     );
 
 
@@ -38,7 +36,7 @@ if (!empty($_POST['type']) && in_array($_POST['type'], $required_fields)) {
         } else {
             $amount          = ($amount <= $wallet) ? $amount : $wallet;
             $up_data1        = array(
-                'wallet' => sprintf('%.2f', $userdata->wallet + $amount) 
+                'wallet' => sprintf('%.2f', $userdata->wallet + $amount)
             );
             $up_data2        = array(
                 'wallet' => sprintf('%.2f', $wallet - $amount)
@@ -64,7 +62,7 @@ if (!empty($_POST['type']) && in_array($_POST['type'], $required_fields)) {
 
     }
 
-    if ($_POST['type'] == 'top_up') { 
+    if ($_POST['type'] == 'top_up') {
         if (!empty($_POST['user_id']) && is_numeric($_POST['user_id']) && $_POST['user_id'] > 0 && !empty($_POST['amount']) && is_numeric($_POST['amount']) && $_POST['amount'] > 0) {
             $user   = Wo_UserData(Wo_Secure($_POST['user_id']));
             $amount = Wo_Secure($_POST['amount']);
@@ -89,41 +87,6 @@ if (!empty($_POST['type']) && in_array($_POST['type'], $required_fields)) {
             $error_message = 'Please check your details.';
         }
 
-    }
-
-    if ($_POST['type'] == 'mobilemoney_to_wallet') { 
-        if (!empty($_POST['user_id']) && is_numeric($_POST['user_id']) && $_POST['user_id'] > 0 && !empty($_POST['amount']) && is_numeric($_POST['amount']) && $_POST['amount'] > 0) {
-            $user   = Wo_UserData(Wo_Secure($_POST['user_id']));
-            $amount = Wo_Secure($_POST['amount']);
-            $description = Wo_Secure($_POST['description']);
-            if (!empty($user)) {
-                //encrease wallet value with posted amount
-                $result = mysqli_query($sqlConnect, "UPDATE " . T_USERS . " SET `wallet` = `wallet` + " . $amount . " WHERE `user_id` = '" . $user['id'] . "'");
-                if ($result) {
-                    $create_payment_log = mysqli_query($sqlConnect, "INSERT INTO " . T_PAYMENT_TRANSACTIONS . " (`userid`, `kind`, `amount`, `notes`) VALUES ('" . $user['id'] . "', 'MOBILE_MONEY', '" . $amount . "', '".$description."')");
-                }
-                $response_data = array(
-                                    'api_status' => 200,
-                                    'message' => "The money successfully added to your wallet."
-                                );
-            }
-            else{
-                $error_code    = 7;
-                $error_message = 'user not found';
-            }
-        }
-        else{
-            $error_code    = 5;
-            $error_message = 'Please check your details.';
-        }
-
-    }
-
-    if($_POST['type'] == 'history'){
-        if(empty($_POST['user_id'])){
-            $error_code    = 7;
-            $error_message = 'user (POST) is missing';
-        }
     }
 
 }

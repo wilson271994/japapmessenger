@@ -159,18 +159,17 @@ if (empty($error_code)) {
                     $message['media']     = Wo_GetMedia($message['media']);
                 }
                 if (!empty($message['time'])) {
-                    $time_today  = time() - 86400;
+                    $time_today = time() - 86400;
                     if ($message['time'] < $time_today) {
-                        $message['time_hour'] = false;
+                        $message['time_text'] = date('m.d.y', $message['time']);
                     } else {
                         $time = new DateTime('now', $timezone);
                         $time->setTimestamp($message['time']);
-                        $message['time_hour'] = $time->format('H:i');
+                        $message['time_text'] = $time->format('H:i');
                     }
                 }
                 $message['message_hash_id'] = $_POST['message_hash_id'];
-                //$message['text'] = openssl_encrypt($message['text'], "AES-128-ECB", $message['time']);
-                $message['text'] = $message['text'];
+                $message['text'] = openssl_encrypt($message['text'], "AES-128-ECB", $message['time']);
                 unset($message['or_text']);
                 if (!empty($message['reply'])) {
                     foreach ($non_allowed as $key => $value) {
@@ -204,14 +203,14 @@ if (empty($error_code)) {
                         }
                         $message['reply']['media']     = Wo_GetMedia($message['reply']['media']);
                     }
-                    if (!empty($message['time'])) {
-                        $time_today  = time() - 86400;
-                        if ($message['time'] < $time_today) {
-                            $message['time_hour'] = false;
+                    if (!empty($message['reply']['time'])) {
+                        $time_today = time() - 86400;
+                        if ($message['reply']['time'] < $time_today) {
+                            $message['reply']['time_text'] = date('m.d.y', $message['reply']['time']);
                         } else {
                             $time = new DateTime('now', $timezone);
-                            $time->setTimestamp($message['time']);
-                            $message['time_hour'] = $time->format('H:i');
+                            $time->setTimestamp($message['reply']['time']);
+                            $message['reply']['time_text'] = $time->format('H:i');
                         }
                     }
                 }

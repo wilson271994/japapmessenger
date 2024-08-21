@@ -2876,18 +2876,7 @@ to{top:0;opacity:1}
 .select-user-verification-data{width: 100%;overflow: hidden;}
 .select-user-verification-data p{width: 100%;margin: 0;font-size: 14.5px;color: #333;}
 .select-user-verification-data .select-user-verification-photos{width: 100%;overflow: hidden;}
-.select-user-verification-data .select-user-verification-photos > div{
-    width: 45%;
-    height: auto;
-    background: #f9f9f9;
-    border-radius: max(0px, min(8px, calc((100vw - 4px - 100%) * 9999))) / 8px;
-    border: 1px solid #efefef;
-    margin-top: 15px;
-    color: #333;
-    overflow: hidden;
-    cursor: pointer;
-    margin: 18px;
-}
+.select-user-verification-data .select-user-verification-photos > div{width: 49%;height: 190px;background: #f9f9f9;border-radius: max(0px, min(8px, calc((100vw - 4px - 100%) * 9999))) / 8px;border: 1px solid #efefef;margin-top: 15px;color: #333;overflow: hidden;cursor: pointer;}
 .select-user-verification-data .select-user-verification-photos .empty_state {margin: 45.5px 0;}
 .verification-status{width: 100%;height: 200px;text-align: center;}
 .verification-status h4{width: 100%;line-height: 200px;font-family: arial,sans-serif;color: #666;}
@@ -7141,48 +7130,4 @@ input[type=checkbox]:checked + .w-check-trail .w-check-handler::before {
     height: 1rem;
     width: 1rem;
 }
-
-/* Stake Crypto Css */
-.stack_crypto_block{
-    width: 100%;
-    height: 705px;
-}
-.wo_new_sett_sidee_stack{
-    width:25% !important;
-}
-.wo_new_sett_pagee_stack{
-    width:75% !important;
-}
-
-/* Verification page */
-.verificationpolicy{
-    border-radius: 10px;
-    border: 1px solid #eee;
-    padding: 20px;
-    margin: 20px;
-}
-.verificationpolicy p{
-    color: red;
-    font-weight: bold;
-}
-.blockverficationitem img{
-    width: 100px;
-}
-.blockverficationitem{
-    padding: 10px;
-}
-.asterisk{
-    font-size: 17px;
-    color: red;
-}
-
-@media (max-width: 480px) {
-    .wo_new_sett_sidee_stack{
-        width:100% !important;
-    }
-    .wo_new_sett_pagee_stack{
-        width:100% !important;
-    }
-}
-
 

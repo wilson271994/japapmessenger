@@ -1,0 +1,8 @@
+{
+    "sql_db_host": "localhost",
+    "sql_db_user": "root",
+    "sql_db_pass": "Hafijur@12345",
+    "sql_db_name": "japap_fresh",
+    "site_url": "http://64.225.97.84",
+    "purchase_code": "87b008d4-eeab-4e82-9363-99f048ca197f"
+}

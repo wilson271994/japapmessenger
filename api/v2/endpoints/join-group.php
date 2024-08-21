@@ -1,4 +1,13 @@
 <?php
+// +------------------------------------------------------------------------+
+// | @author Deen Doughouz (DoughouzForest)
+// | @author_url 1: http://www.wowonder.com
+// | @author_url 2: http://codecanyon.net/user/doughouzforest
+// | @author_email: wowondersocial@gmail.com
+// +------------------------------------------------------------------------+
+// | WoWonder - The Ultimate Social Networking Platform
+// | Copyright (c) 2018 WoWonder. All rights reserved.
+// +------------------------------------------------------------------------+
 $response_data = array(
     'api_status' => 400,
 );
@@ -6,52 +15,25 @@ if (empty($_POST['group_id'])) {
     $error_code    = 3;
     $error_message = 'group_id (POST) is missing';
 }
-if (empty($_POST['type'])) {
-    $error_code    = 3;
-    $error_message = 'type (POST) is missing';
-}
 if (empty($error_code)) {
     $group_id   = Wo_Secure($_POST['group_id']);
     $group_data = Wo_GroupData($group_id);
-    $user_id   = Wo_Secure($_POST['user_id']);
-    $type   = Wo_Secure($_POST['type']);
     if (empty($group_data)) {
         $error_code    = 6;
         $error_message = 'Group not found';
     } else {
     	$join_message = 'invalid';
-        if($type === 'friend_joined'){
-            if (empty($_POST['user_id'])) {
-                $error_code    = 3;
-                $error_message = 'user_id (POST) is missing';
+        if (Wo_IsGroupJoined($group_id) === true || Wo_IsJoinRequested($group_id, $wo['user']['user_id']) === true) {
+            if (Wo_LeaveGroup($group_id, $wo['user']['user_id'])) {
+                $join_message = 'left';
             }
-            if (Wo_IsGroupJoined($group_id) === true || Wo_IsJoinRequested($group_id, $user_id) === true) {
-                if (Wo_LeaveGroup($group_id, $user_id)) {
-                    $join_message = 'left';
+        } else {
+            if (Wo_RegisterGroupJoin($group_id, $wo['user']['user_id'])) {
+                if ($group_data['join_privacy'] == 2) {
+                    $join_message = 'requested';
                 }
-            } else {
-                if (Wo_RegisterGroupJoin($group_id, $user_id)) {
-                    if ($group_data['join_privacy'] == 2) {
-                        $join_message = 'requested';
-                    }
-                    else{
-                        $join_message = 'joined';
-                    }
-                }
-            }
-        }else if($type === 'me_joined'){
-            if (Wo_IsGroupJoined($group_id) === true || Wo_IsJoinRequested($group_id, $wo['user']['user_id']) === true) {
-                if (Wo_LeaveGroup($group_id, $wo['user']['user_id'])) {
-                    $join_message = 'left';
-                }
-            } else {
-                if (Wo_RegisterGroupJoin($group_id, $wo['user']['user_id'])) {
-                    if ($group_data['join_privacy'] == 2) {
-                        $join_message = 'requested';
-                    }
-                    else{
-                        $join_message = 'joined';
-                    }
+                else{
+                    $join_message = 'joined';
                 }
             }
         }

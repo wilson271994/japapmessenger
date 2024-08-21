@@ -95,6 +95,7 @@ $non_login_array = array(
     'fortumo',
     'aamarpay',
     'shurjopay',
+
     'pay_with_bitcoin',
     'resend_two_factor',
     'cashfree',

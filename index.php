@@ -1,15 +1,4 @@
 <?php
-// require_once __DIR__ . '/Services/ShurjoPay/ShurjoPay.php';
-
-// $surjoPay = new ShurjoPay();
-// $surjoPay->checkout(
-//     'TXN123456',
-//     100.00,
-//     'https://example.com/callback',
-//     'John Doe'
-// );
-// $surjoPay->redirect();
-// die();
 // +--------------------------------------\----------------------------------+
 // | @author Deen Doughouz (DoughouzForest)
 // | @author_url 1: http://www.wowonder.com
@@ -116,7 +105,7 @@ if ($wo['config']['maintenance_mode'] == 1) {
 }
 if (!empty($_GET['m'])) {
     $page = 'welcome';
-    setcookie('maintenance_access', '1', time() + 31556926, '/');
+    setcookie('maintenance_access','1', time() + 31556926, '/');
 }
 if ($page != 'admincp' && $page != 'admin-cp') {
     if ($wo["loggedin"] && !empty($wo['user']) && $wo['user']['is_pro'] && !empty($wo["pro_packages"][$wo['user']['pro_type']]) && !empty($wo["pro_packages"][$wo['user']['pro_type']]['max_upload'])) {
@@ -133,7 +122,7 @@ foreach ($all_langs as $key => $value) {
     if (!empty($wo['iso'][$value])) {
         $iso = $wo['iso'][$value];
     }
-    $wo['lang_og_meta'] .= '<link rel="alternate" href="' . $wo['config']['site_url'] . '?lang=' . $value . '" hreflang="' . $iso . '" />';
+    $wo['lang_og_meta'] .= '<link rel="alternate" href="'.$wo['config']['site_url'].'?lang='.$value.'" hreflang="'.$iso.'" />';
 }
 if ((!$wo['loggedin'] || ($wo['loggedin'] && $wo['user']['banned'] != 1))) {
     if ($wo['config']['membership_system'] == 1) {
@@ -257,9 +246,9 @@ if ((!$wo['loggedin'] || ($wo['loggedin'] && $wo['user']['banned'] != 1))) {
                     case 'saved-posts':
                         include('sources/savedPosts.php');
                         break;
-                    case 'gourl':
-                        echo "HELO";
-                        exit;
+                        case 'gourl':
+                         echo "HELO";
+                         exit;
                         include('sources/gourl.php');
                         break;
                     case 'hashtag':
@@ -625,7 +614,7 @@ if ((!$wo['loggedin'] || ($wo['loggedin'] && $wo['user']['banned'] != 1))) {
                     case 'apps':
                         include('sources/apps.php');
                         break;
-
+                   
                     case 'unusual-login':
                         include('sources/unusual-login.php');
                         break;
@@ -640,8 +629,8 @@ if ((!$wo['loggedin'] || ($wo['loggedin'] && $wo['user']['banned'] != 1))) {
         } else {
 
             switch ($page) {
-
-                case 'maintenance':
+              
+                  case 'maintenance':
                     include('sources/maintenance.php');
                     break;
                 case 'welcome':
@@ -724,7 +713,7 @@ if ((!$wo['loggedin'] || ($wo['loggedin'] && $wo['user']['banned'] != 1))) {
             case 'get_news_feed':
                 include('sources/get_news_feed.php');
                 break;
-            case 'gourl_callback':
+                 case 'gourl_callback':
                 include('xhr/gourl_callback.php');
                 break;
             case 'video-call':
@@ -838,13 +827,13 @@ if ((!$wo['loggedin'] || ($wo['loggedin'] && $wo['user']['banned'] != 1))) {
             case 'saved-posts':
                 include('sources/savedPosts.php');
                 break;
-            case 'gourl':
-                include('sources/gourl.php');
-                break;
-            case 'gourl_success':
-
-                include('sources/gourl_success.php');
-                break;
+                case 'gourl':
+                        include('sources/gourl.php');
+                        break;
+             case 'gourl_success':
+                
+            include('sources/gourl_success.php');
+            break;
             case 'hashtag':
                 include('sources/hashtag.php');
                 break;
@@ -1192,15 +1181,16 @@ if ((!$wo['loggedin'] || ($wo['loggedin'] && $wo['user']['banned'] != 1))) {
             break;
     }
 }
-if ($wo['content'] != '1') {
-    if (empty($wo['content'])) {
-        if ($wo['config']['membership_system'] == 1 && $wo['loggedin'] == true) {
-            include('sources/go_pro.php');
-        } else {
-            include('sources/404.php');
-        }
+if($wo['content']!='1'){
+if (empty($wo['content']) ) {
+    if ($wo['config']['membership_system'] == 1 && $wo['loggedin'] == true) {
+        include('sources/go_pro.php');
+    } else {
+        include('sources/404.php');
     }
-    echo Wo_Loadpage('container');
+}
+echo Wo_Loadpage('container');
 }
 mysqli_close($sqlConnect);
 unset($wo);
+?>
