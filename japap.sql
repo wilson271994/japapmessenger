@@ -1253,7 +1253,7 @@ INSERT INTO `Wo_Config` (`id`, `name`, `value`) VALUES
 (343, 'youtube_api_key', ''),
 (344, 'redis_port', '3080'),
 (345, 'nodejs_port', '3000'),
-(346, 'nodejs_ssl', '1'),
+(346, 'nodejs_ssl', '0'),
 (347, 'nodejs_key_path', ''),
 (348, 'nodejs_cert_path', ''),
 (349, 'nodejs_ssl_port', '449'),

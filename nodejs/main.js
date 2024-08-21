@@ -163,7 +163,7 @@ async function main() {
   io = require("socket.io")(server, {
     allowEIO3: true,
     cors: {
-      origin: true,
+      origin: "*", // Allows any origin
       credentials: true,
     },
   });
