@@ -40,6 +40,7 @@ $allow_array     = array(
     'fluttewave',
     'fortumo',
     'aamarpay',
+    'shurjopay',
     'pay_with_bitcoin',
 );
 if ($f == 'certification' && $s == 'download_user_certification' && !empty($_GET['id']) && is_numeric($_GET['id']) && $_GET['id'] > 0) {
@@ -93,6 +94,7 @@ $non_login_array = array(
     'fluttewave',
     'fortumo',
     'aamarpay',
+    'shurjopay',
     'pay_with_bitcoin',
     'resend_two_factor',
     'cashfree',

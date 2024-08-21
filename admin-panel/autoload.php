@@ -1,4 +1,4 @@
-b  <?php
+<?php
 $page  = 'dashboard';
 $wo['all_pages'] = scandir('admin-panel/pages');
 unset($wo['all_pages'] [0]);
