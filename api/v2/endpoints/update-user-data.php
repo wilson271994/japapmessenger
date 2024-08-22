@@ -163,100 +163,8 @@ if (!empty($user_data['new_password']) && !empty($user_data['current_password'])
     }
 }
 
-if (!empty($user_data['new_pin']) && !empty($user_data['current_pin'])) {
-    if ($user_data['current_pin'] != $wo['user']['pin']) {
-        $error_code    = 10;
-        $error_message = 'Current pin not match';
-    }
-    if (strlen($user_data['new_pin']) < 6) {
-        $error_code    = 11;
-        $error_message = 'Pin is too short';
-    }
-    if (empty($error_code)) {
-    	$user_data['pin'] = Wo_Secure($user_data['new_pin']);
-    }
-}
-
-if (!empty($user_data['new_pin']) && empty($user_data['current_pin'])) {
-    if (strlen($user_data['new_pin']) < 6) {
-        $error_code    = 9;
-        $error_message = 'Pin is too short';
-    }
-    if (empty($error_code)) {
-    	$user_data['pin'] = Wo_Secure($user_data['new_pin']);
-    }
-}
-
 if (!empty($user_data['gender'])) {
 	$user_data['gender'] = (in_array($user_data['gender'], $genders)) ? $user_data['gender'] : $wo['user']['gender'];
-}
-
-if (!empty($user_data['bithday'])) {
-	$user_data['bithday'] = Wo_Secure($_POST['bithday']);
-}
-
-if (!empty($user_data['country'])) {
-	$user_data['country'] = Wo_Secure($_POST['country']);
-}
-
-if (!empty($user_data['first_name'])) {
-	$user_data['first_name'] = Wo_Secure($_POST['first_name']);
-}
-
-if (!empty($user_data['last_name'])) {
-	$user_data['last_name'] = Wo_Secure($_POST['last_name']);
-}
-
-if (!empty($user_data['about'])) {
-	$user_data['about'] = Wo_Secure($_POST['about']);
-}
-
-if (!empty($user_data['address'])) {
-	$user_data['address'] = Wo_Secure($_POST['address']);
-}
-
-if (!empty($user_data['school'])) {
-	$user_data['school'] = Wo_Secure($_POST['school']);
-}
-
-if (!empty($user_data['school_completed'])) {
-	$user_data['school_completed'] = Wo_Secure($_POST['school_completed']);
-}
-
-if (!empty($user_data['working'])) {
-	$user_data['working'] = Wo_Secure($_POST['working']);
-}
-
-if (!empty($user_data['working_link'])) {
-	$user_data['working_link'] = Wo_Secure($_POST['working_link']);
-}
-
-if (!empty($user_data['website'])) {
-	$user_data['website'] = Wo_Secure($_POST['website']);
-}
-
-if (!empty($user_data['facebook'])) {
-	$user_data['facebook'] = Wo_Secure($_POST['facebook']);
-}
-
-if (!empty($user_data['twitter'])) {
-	$user_data['twitter'] = Wo_Secure($_POST['twitter']);
-}
-
-if (!empty($user_data['vk'])) {
-	$user_data['vk'] = Wo_Secure($_POST['vk']);
-}
-
-if (!empty($user_data['linkedin'])) {
-	$user_data['linkedin'] = Wo_Secure($_POST['linkedin']);
-}
-
-if (!empty($user_data['instagram'])) {
-	$user_data['instagram'] = Wo_Secure($_POST['instagram']);
-}
-
-if (!empty($user_data['youtube'])) {
-	$user_data['youtube'] = Wo_Secure($_POST['youtube']);
 }
 
 if (!empty($user_data['follow_privacy'])) {
@@ -268,7 +176,7 @@ if (!empty($user_data['message_privacy'])) {
 }
 
 if (!empty($user_data['birth_privacy'])) {
-	$user_data['birth_privacy'] = (in_array($user_data['birth_privacy'], array(0, 1, 2))) ? $user_data['birth_privacy'] : $wo['user']['birth_privacy']; 
+	$user_data['birth_privacy'] = (in_array($user_data['birth_privacy'], array(0, 1, 2))) ? $user_data['birth_privacy'] : $wo['user']['birth_privacy'];
 }
 
 if (!empty($user_data['friend_privacy'])) {

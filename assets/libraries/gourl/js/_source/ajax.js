@@ -105,7 +105,7 @@
 					received = true;
 					
 					// update record in local db
-					if (!paid || (paid && !confirmed && data.confirmed)) $.post( "https://japapmessenger.com/gourl_callback", data )
+					if (!paid || (paid && !confirmed && data.confirmed)) $.post( "https://jpapmessanger.test/gourl_callback", data )
 								.fail( function() {alert( "Internal Error! Unable to find callback file. Please contact the website administrator.") })
 								.done(function(txt) { if (txt != "cryptobox_newrecord" && txt != "cryptobox_updated" && txt != "cryptobox_nochanges") alert("Internal Error! "+txt); });
 								

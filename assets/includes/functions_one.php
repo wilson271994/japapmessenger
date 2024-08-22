@@ -271,7 +271,7 @@ function Wo_Login($username, $password) {
         if (Wo_Sql_Result($query, 0) == 1) {
             if ($hash == 'sha1' || $hash == 'md5') {
                 $new_password = Wo_Secure(password_hash($password, PASSWORD_DEFAULT));
-                $query_  = mysqli_query($sqlConnect, "UPDATE " . T_USERS . " SET password = '$new_password' WHERE (`username` = '{$username}' OR `email` = '{$username}' OR `phone_number` = '{$username}')");
+                $query_       = mysqli_query($sqlConnect, "UPDATE " . T_USERS . " SET password = '$new_password' WHERE (`username` = '{$username}' OR `email` = '{$username}' OR `phone_number` = '{$username}')");
             }
             return true;
         }
@@ -582,9 +582,6 @@ function Wo_UserData($user_id, $password = true) {
     if ($password == false) {
         unset($fetched_data['password']);
     }
-    
-    $fetched_data['session_hash_id']        = Wo_CreateMainSession();
-
     $fetched_data['avatar_post_id'] = 0;
     $fetched_data['cover_post_id']  = 0;
     $query_avatar                   = mysqli_query($sqlConnect, " SELECT `id`  FROM " . T_POSTS . "  WHERE `postType` = 'profile_picture' AND `user_id` = '{$user_id}' ORDER BY `id` DESC LIMIT 1");
@@ -687,7 +684,6 @@ function Wo_UserData($user_id, $password = true) {
             $fetched_data['is_story_muted'] = true;
         }
         $fetched_data['is_following_me'] = (Wo_IsFollowing($wo['user']['user_id'], $user_id)) ? 1 : 0;
-        $fetched_data['is_following_by_me'] = (Wo_IsFollowing($user_id, $wo['user']['user_id'])) ? 1 : 0;
     }
     $fetched_data['is_reported_user'] = 0;
     if ($wo['loggedin']) {
@@ -738,25 +734,6 @@ function Wo_UserData($user_id, $password = true) {
     }
     return $fetched_data;
 }
-
-// Manage User List By Country
-function Wo_UserByCountryData($country_id) {
-    global $wo, $sqlConnect, $cache, $db;
-    $data = array();
-    
-    $country = Wo_Secure($country_id);
-
-    $query_wil      = "SELECT * FROM " . T_USERS . " WHERE `country_id` = '{$country}' ";
-    $sql            = mysqli_query($sqlConnect, $query_wil);
-    if (mysqli_num_rows($sql)) {
-        while ($fetched_data = mysqli_fetch_assoc($sql)) {
-            $data[] = $fetched_data;
-        }
-    }
-    return $data;
-}
-
-
 function Wo_UserStatus($user_id, $lastseen, $type = '') {
     global $wo;
     if ($wo['loggedin'] == false) {
@@ -2718,7 +2695,7 @@ function Wo_GetFollowNotifyUsers($user_id = 0) {
     return $data;
 }
 function Wo_RegisterNotification($data = array()) {
-    global $wo, $sqlConnect; 
+    global $wo, $sqlConnect;
     if (empty($data['session_id'])) {
         if ($wo['loggedin'] == false) {
             return false;
@@ -3563,7 +3540,7 @@ function Wo_GetMessages($data = array(), $limit = 50) {
     if ($wo['loggedin'] == false) {
         return false;
     }
-    $message_data   = array();  
+    $message_data   = array();
     $user_id        = Wo_Secure($data['user_id']);
     $logged_user_id = Wo_Secure($wo['user']['user_id']);
     if (empty($user_id) || !is_numeric($user_id) || $user_id < 0) {
@@ -3608,64 +3585,6 @@ function Wo_GetMessages($data = array(), $limit = 50) {
                 $fetched_data['stickers'] = Wo_GetMedia($fetched_data['stickers']);
             }
             if ($fetched_data['messageUser']['user_id'] == $user_id && $fetched_data['seen'] == 0 && empty($data['not_seen'])) {
-                mysqli_query($sqlConnect, " UPDATE " . T_MESSAGES . " SET `seen` = " . time() . " WHERE `id` = " . $fetched_data['id']);
-            }
-            $fetched_data['reply'] = array();
-            if (!empty($fetched_data['reply_id'])) {
-                $fetched_data['reply'] = GetMessageById($fetched_data['reply_id']);
-            }
-            $fetched_data['story'] = array();
-            if (!empty($fetched_data['story_id'])) {
-                $fetched_data['story'] = Wo_GetStroies(array(
-                    'id' => $fetched_data['story_id']
-                ));
-                if (!empty($fetched_data['story']) && !empty($fetched_data['story'][0])) {
-                    $fetched_data['story'] = $fetched_data['story'][0];
-                }
-            }
-            $message_data[] = $fetched_data;
-        }
-    }
-    return $message_data;
-}
-function Wo_GetMessageByChat($data = array(), $limit = 50) {
-    global $wo, $sqlConnect;
-    if ($wo['loggedin'] == false) {
-        return false;
-    }
-    $message_data   = array();  
-    $logged_user_id = Wo_Secure($data['user_id']);
-    $opponent_id = Wo_Secure($data['opponent_id']);
-    if (empty($logged_user_id) || !is_numeric($logged_user_id) || $logged_user_id < 0) {
-        return false;
-    }
-    $query_one = " SELECT * FROM " . T_MESSAGES;
-  
-    $query_one .= " WHERE ((`from_id` = {$opponent_id} AND `to_id` = {$logged_user_id} AND `deleted_two` = '0') OR (`from_id` = {$logged_user_id} AND `to_id` = {$opponent_id} AND `deleted_one` = '0'))";
-
-    if (!empty($data['type']) && $data['type'] == 'user') {
-        $query_one .= " AND `page_id` = 0 ";
-    }
-    $sql_query_one    = mysqli_query($sqlConnect, $query_one);
-    $query_limit_from = mysqli_num_rows($sql_query_one) - 50;
-    if ($query_limit_from < 1) {
-        $query_limit_from = 0;
-    }
-    if (isset($limit)) {
-        $query_one .= " ORDER BY `id` DESC LIMIT {$query_limit_from}, 50";
-    }
-    $query = mysqli_query($sqlConnect, $query_one);
-    if (mysqli_num_rows($query)) {
-        while ($fetched_data = mysqli_fetch_assoc($query)) {
-            $fetched_data['messageUser'] = Wo_UserData($fetched_data['from_id']);
-            $fetched_data['or_text']     = $fetched_data['text'];
-            $fetched_data['text']        = Wo_Markup($fetched_data['text']);
-            $fetched_data['text']        = Wo_Emo($fetched_data['text']);
-            $fetched_data['onwer']       = ($fetched_data['messageUser']['user_id'] == $wo['user']['user_id']) ? 1 : 0;
-            if (!empty($fetched_data['stickers']) && !Wo_IsUrl($fetched_data['stickers'])) {
-                $fetched_data['stickers'] = Wo_GetMedia($fetched_data['stickers']);
-            }
-            if ($fetched_data['messageUser']['user_id'] == $opponent_id && $fetched_data['seen'] == 0 && empty($data['not_seen'])) {
                 mysqli_query($sqlConnect, " UPDATE " . T_MESSAGES . " SET `seen` = " . time() . " WHERE `id` = " . $fetched_data['id']);
             }
             $fetched_data['reply'] = array();
@@ -4229,7 +4148,7 @@ function Wo_RegisterGroupMessage($ms_data = array()) {
 function Wo_RegisterPageMessage($ms_data = array()) {
     global $wo, $sqlConnect;
     if ($wo['loggedin'] == false) {
-        return false; 
+        return false;
     }
     if (empty($ms_data)) {
         return false;
@@ -5891,7 +5810,6 @@ function Wo_PostData($post_id, $placement = '', $limited = '', $comments_limit =
         $story['is_wondered']      = (Wo_IsWondered($story['id'], $wo['user']['user_id']) === true) ? true : false;
         $story['is_post_saved']    = (Wo_IsPostSaved($story['id'], $wo['user']['user_id']) === true) ? true : false;
         $story['is_post_reported'] = (Wo_IsPostRepotred($story['id'], $wo['user']['user_id']) === true) ? true : false;
-        $story['is_hide'] = (Wo_isHidePost($story['id'], $wo['user']['user_id']) === true) ? true : false;
         if (Wo_IsBlocked($story['user_id']) || Wo_IsBlocked($story['recipient_id'])) {
             if (empty($story['group_id'])) {
                 return false;
@@ -7261,7 +7179,6 @@ function Wo_AddReactions($post_id, $reaction) {
         Wo_RegisterNotification($notification_data_array);
         //Register point level system for reaction
         Wo_RegisterPoint($post_id, "reaction");
-        
         return 'reacted';
     }
 }
@@ -9474,6 +9391,7 @@ function BackblazeConnect($args=[])
     
     return $server_output;
 }
+
 function file_upload_max_size() {
   static $max_size = -1;
 
@@ -9493,6 +9411,7 @@ function file_upload_max_size() {
   }
   return $max_size;
 }
+
 function formatBytes($size, $precision = 2)
 {
     $base = log($size, 1024);
@@ -9511,6 +9430,7 @@ function parse_size($size) {
     return round($size);
   }
 }
+
 function getDirContents($dir, &$results = array()) {
     global $db;
     $files = @scandir($dir);
@@ -9530,6 +9450,7 @@ function getDirContents($dir, &$results = array()) {
     }
     return $results;
 }
+
 function filterFiles($results, $storage) {
     global $db;
     $fianlToAdd = [];
@@ -9542,6 +9463,7 @@ function filterFiles($results, $storage) {
     }
     return $fianlToAdd;
 }
+
 function getStatus($config = array()) {
     global $wo,$db;
 
@@ -9770,6 +9692,7 @@ function getStatus($config = array()) {
 
     return $errors;
 }
+
 function checkIfThereIsError($object) {
     foreach ($object as $key => $value) {
         if ($value['type'] == "error") {
@@ -9778,6 +9701,7 @@ function checkIfThereIsError($object) {
     }
     return false;
 }
+
 function isfuncEnabled($func) {
     return is_callable($func) && false === stripos(ini_get('disable_functions'), $func);
 }

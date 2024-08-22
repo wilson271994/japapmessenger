@@ -109,41 +109,29 @@
 			
 			<div class="getcurrency col-md-12" style="display:none">
 		    	<div class="wow_form_fields">
-					<label for="final">Select the Payment Type you receive Payment</label>  
-				</div>
-
-			    <input type="radio" onclick="payment_details(1)" name="payment_type" value="0">
+				<label for="final">Select the Payment Type you receive Payment</label>  
+				 </div>
+			    <input type="radio" onclick="payment_details(1)" id="bank" name="payment_type" value="0">
                 <label for="bank"> Receive payment in bank</label><br>
                 <input type="radio" id="upi" onclick="payment_details(2)" name="payment_type" value="0">
                 <label for="upi"> Receive payment in Mobile Money</label><br>
 			</div>
 			
-			<div class="add_content"></div>
-
-			<div class="col-md-6 contacts" style="display:none">
-				<div class="wow_form_fields">
-					<label for="momo_company" id="">Select your Operator</label>  
-					<select name="momo_company" class="form-control" onchange="" required>
-						<option disabled selected>--------Select-----</option>
-						<option value="Orange">Orange (Orange Money)</option>
-						<option value="MTN">MTN (MOMO)</option>
-						<option value="MOOV">MOOV</option>
-						<option value="TELECEL">TELECEL</option>
-					</select>
-				</div>
+			<div class="add_content">
+			    
 			</div>
 			
-			<div class="col-md-6 contacts" style="display:none">
+				<div class="col-md-6 contacts" style="display:none">
 				<div class="wow_form_fields">
 					<label for="contact_name" id="">Contact Name</label>  
-					<input id="contact_name" name="contact_name" type="text" class="form-control input-md" required>
+					<input id="contact_name" name="contact_name" type="text" class="form-control input-md">
 				</div>
 			</div>
 			
 			<div class="col-md-6 contacts" style="display:none">
 				<div class="wow_form_fields">
-					<label for="contact_mobile" id="">Phone Number</label>  
-					<input id="contact_mobile" placeholder="+237 xxx xxx xxx"  name="contact_mobile" type="number" class="form-control input-md" required>
+					<label for="contact_mobile" id="">Contact Mobile</label>  
+					<input id="contact_mobile"  name="contact_mobile" type="number" class="form-control input-md">
 				</div>
 			</div>
 	
@@ -168,7 +156,7 @@
         			   </div>
 				   
 			    </div>
-					<input placeholder="$0" name="amount" onchange="get_fees_n_finalpay(this.value)" id="amount" type="text" class="form-control input-md" value="<?php echo $wo['setting']['balance'];?>">
+					<input name="amount" onchange="get_fees_n_finalpay(this.value)" id="amount" type="text" class="form-control input-md" value="<?php echo $wo['setting']['balance'];?>">
 				</div>
 		</div>
 			    
@@ -303,23 +291,24 @@
 </div>
 
 <?php }else{ ?>
-	<br/>
-	<center> This feature is turned off by admin. Contact support for more info. </center>
+<br/>
+<center> This feature is turned off by admin. Contact support for more info. </center>
 <?php } ?>
 <!-- DataTable -->
     <script src="<?php echo(Wo_LoadAdminLink('vendors/dataTable/datatables.min.js')) ?>"></script>
 <script type="text/javascript">
+
     $(document).ready(function() {
-		$('.wow_pymnt_table').DataTable( {
-			dom: 'Bfrtip',
-			buttons: [
-				'copy', 'csv', 'excel', 'pdf', 'print'
-			]
-		} );
-	} );
+    $('.wow_pymnt_table').DataTable( {
+        dom: 'Bfrtip',
+        buttons: [
+            'copy', 'csv', 'excel', 'pdf', 'print'
+        ]
+    } );
+} );
 
 function send_otp(){
-    $.ajax({
+      $.ajax({
     url: Wo_Ajax_Requests_File() + '?f=send_otp',
     beforeSend: function() {
       $('.wo_settings_page').find('.add_otp_loader').addClass('btn-loading');
@@ -341,7 +330,8 @@ function send_otp(){
 }
 
 
-function get_fees_n_finalpay(current){
+function get_fees_n_finalpay(current)
+{
     var country = $('#country').val();
     if(country=='' || country==null)
     {
@@ -411,25 +401,26 @@ function Wo_ShowWithdrawMethod(self) {
 function getInfo(id){
      $.post(Wo_Ajax_Requests_File()+"?f=countrydetail", {id: id}, function (data) {
         if (data.status == 200) {
-			$('#currency_rate').val(data.data.currency_rate);
-			$('.getcurrency').css('display','block');
-			$('#currency_name').val(data.data.currency_name);
-			$('#rate').html(data.data.currency_rate+' '+data.data.currency_name);
-			$('#amount').val(0);
-			if(data.data.is_bank!=1){
-				$('#bank').css('display',"none");
-				//   $('.contacts').css('display',"block");
-			}
-			if(data.data.is_personnel!=1){
-				$('#upi').css('display',"none");
-				// $('.contacts').css('display',"none");
-			}
-        }
+            
+                $('#currency_rate').val(data.data.currency_rate);
+                $('.getcurrency').css('display','block');
+                $('#currency_name').val(data.data.currency_name);
+                $('#rate').html(data.data.currency_rate+' '+data.data.currency_name);
+                $('#amount').val(0);
+                if(data.data.is_bank!=1){
+                    $('#bank').css('display',"none");
+                 //   $('.contacts').css('display',"block");
+                }
+                if(data.data.is_personnel!=1){
+                    $('#upi').css('display',"none");
+                   // $('.contacts').css('display',"none");
+                }
+          }
       });
     }
     
-    function payment_details(type){ 
-        $('.add_content').html('');
+    function payment_details(type){
+         $('.add_content').html('');
         var country = $('#country').val();
         $.post(Wo_Ajax_Requests_File()+"?f=countrydetail&s=payment_details", {id: country,type:type}, function (data) {
             data = JSON.parse(data);
@@ -447,7 +438,9 @@ function getInfo(id){
     }
 
 $(function() {
+   
   $('form.setting-general-form').ajaxForm({
+     
     url: Wo_Ajax_Requests_File() + '?f=request_payment',
     beforeSend: function() {
       $('.wo_settings_page').find('.add_wow_loader').addClass('btn-loading');

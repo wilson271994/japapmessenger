@@ -298,7 +298,7 @@ $db->where('recipient_id',0)->where('admin',1)->where('seen',0)->where('type','w
                             <thead>
                                 <tr>
                                   <th><input type="checkbox" id="check-all" class="filled-in check-all" ><label for="check-all"></label></th>
-                                      <th>Date Of Request 
+                                      <th>ID 
                                         <?php if (!empty($_GET['sort']) && $_GET['sort'] == 'DESC_i') { ?>
                                             <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('payment-reqeuests?page-id=1').$sort_link."&sort=ASC_i") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-up cursor-p"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
                                         <?php }else{ ?>
@@ -308,15 +308,13 @@ $db->where('recipient_id',0)->where('admin',1)->where('seen',0)->where('type','w
 					                  <th>Email</th>
 					                  <th>USDT Wallet</th>
 					                  <th>Hash</th>
-					                  <th>Amount (USD)
+					                  <th>Amount 
                                         <?php if (!empty($_GET['sort']) && $_GET['sort'] == 'DESC_a') { ?>
                                             <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('payment-reqeuests?page-id=1').$sort_link."&sort=ASC_a") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-up cursor-p"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
                                         <?php }else{ ?>
                                             <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('payment-reqeuests?page-id=1').$sort_link."&sort=DESC_a") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down cursor-p"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
                                         <?php } ?></th>
-                                      <th>Fees (USD)</th>
-                                      <th>Amount (User Currency)</th>
-                                      <th>Fees (User Currency)</th>
+                                      <th>Fees</th>
                                       <th>Sender Bank</th>
                                       <th>Personnel Detail</th>
                                       <th>Currency Rate</th>

@@ -113,11 +113,11 @@ if ($wo['config']['membership_system'] == 1) {
     $non_login_array[] = 'stripe';
 }
 if (!in_array($f, $allow_array)) {
-    if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
-        if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest') {
+    if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])){
+        if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest'){
             exit("Restrcited Area");
         }
-    } else {
+    }else{
         exit("Restrcited Area");
     }
 }
@@ -141,7 +141,8 @@ if ($f != 'admin_setting' && $f != 'admincp') {
 }
 if (file_exists('xhr/' . $f . '.php') && in_array($f . '.php', $files)) {
     include 'xhr/' . $f . '.php';
-} elseif (!empty($_GET['mode_type']) && in_array($_GET['mode_type'], array('linkedin', 'instagram'))) {
+}
+elseif (!empty($_GET['mode_type']) && in_array($_GET['mode_type'], array('linkedin','instagram'))) {
     include 'xhr/modes/' . Wo_Secure($_GET['mode_type']) . '.php';
 }
 mysqli_close($sqlConnect);

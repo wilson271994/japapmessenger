@@ -1,5 +1,7 @@
 <?php
 if ($f == 'request_payment') {
+    
+   
     if (Wo_CheckSession($hash_id) === true) {
         /*if(empty($_POST['otp'])){
             $errors[] = $error_icon . "Please Enter OTP";
@@ -49,13 +51,14 @@ if ($f == 'request_payment') {
                 $errors[] = $error_icon . $wo['lang']['please_select_wallet_type'];
             } 
         }
-        $userdata = Wo_UserData($wo['user']['user_id']);
-        
-        if($_POST['pin']==$userdata['pin']){
-            
-        }else{
-            $errors[] = $error_icon . 'Your pin is incorrect';
-        }
+      $userdata = Wo_UserData($wo['user']['user_id']);
+      
+      if($_POST['pin']==$userdata['pin']){
+          
+      }else{
+          $errors[] = $error_icon . 'Your pin is incorrect';
+      }
+      
       
         if (empty($errors)) {
             
@@ -82,95 +85,59 @@ if ($f == 'request_payment') {
                         $errors[] = $error_icon . $wo['lang']['invalid_amount_value_withdrawal'] . ' ' . Wo_GetCurrency($wo['config']['ads_currency']) . $userdata['wallet'];
                     }
                     if (empty($errors)) {
-
-                        if (empty($_POST['withdraw_method'])) {
-                            $errors[] =  'You must choose a withdrawal method.';
-                        } 
-
-                        $transfer_info = "";
+                        
+                        $insert_array = array('type' => Wo_Secure($_POST['withdraw_method']));
     
                         if (!empty($_POST['paypal_email']) && $_POST['withdraw_method'] == 'paypal') {
                             $userU = Wo_UpdateUserData($wo['user']['user_id'], array(
                                 'paypal_email' => $_POST['paypal_email']
                             ));
-                            $transfer_info = Wo_Secure($_POST['paypal_email']);
+                            $insert_array['transfer_info']       = Wo_Secure($_POST['paypal_email']);
                         }
                         else if ($_POST['withdraw_method'] == 'bank' && !empty($_POST['iban']) && !empty($_POST['country']) && !empty($_POST['full_name']) && !empty($_POST['swift_code']) && !empty($_POST['address'])) {
-                            $userU = Wo_UpdateUserData($wo['user']['user_id'], array(
+                            $insert_array['iban']       = Wo_Secure($_POST['iban']);
+                            $insert_array['country']    = Wo_Secure($_POST['country']);
+                            $insert_array['full_name']  = Wo_Secure($_POST['full_name']);
+                            $insert_array['swift_code'] = Wo_Secure($_POST['swift_code']);
+                            $insert_array['address']    = Wo_Secure($_POST['address']);
+                            $userU                      = Wo_UpdateUserData($wo['user']['user_id'], array(
                                 'paypal_email' => ''
                             ));
                         }else if($_POST['withdraw_method']=='cash'){
-                            if (empty($_POST['contact_name'])) {
-                                $errors[] =  'Contact name can not be empty.';
-                            } 
-                            if (empty($_POST['contact_mobile'])) {
-                                $errors[] =  'Phone Number can not be empty.';
-                            } 
-                            if (empty($_POST['momo_company'])) {
-                                $errors[] =  'Mobile Money Operator can not be empty.';
-                            } 
+                             $insert_array['withdraw_country']       = Wo_Secure($_POST['country']);
+                            $insert_array['personnel_info']       = Wo_Secure($_POST['personnel_info']);
+                            $insert_array['sender_bank']       = Wo_Secure($_POST['sender_bank']);
+                            $insert_array['currency_rate']       = Wo_Secure($_POST['currency_rate']);
+                            $insert_array['currency_name']       = Wo_Secure($_POST['currency_name']);
+                            $insert_array['personnel_key']       = Wo_Secure($_POST['personnel_key']);
+                            $insert_array['contact_name']       = Wo_Secure($_POST['contact_name']);
+                            $insert_array['contact_mobile']       = Wo_Secure($_POST['contact_mobile']);
+                            
                         }
                         else{
-                            $transfer_info = Wo_Secure($_POST['transfer_to']);
-                            $userU = Wo_UpdateUserData($wo['user']['user_id'], array(
+                            $insert_array['transfer_info']       = Wo_Secure($_POST['transfer_to']);
+                            $userU                      = Wo_UpdateUserData($wo['user']['user_id'], array(
                                 'paypal_email' => ''
                             ));
                         }
                         
-                        //Calculation in USD
-                        $usd_amount = $_POST['amount'];
-                        $fees = $wo['config']['transaction_fee'];
-                        $fees_charged = $usd_amount*$fees/100;
-                        $final_amount = $usd_amount -  $fees_charged;
-                        $full_amount = $usd_amount;
-
-                        //Calculation with conversion rate
-                        $fees_rate = 0;
-                        $fees_charged_rate = 0; 
-                        $final_rate = 0;
-                        $full_amount_rate = 0;
-                        if (!empty($_POST['currency_rate']) || $_POST['currency_rate']!= 0 ) {
-                            $full_amount_rate = $usd_amount*$_POST['currency_rate'];
-                            $fees_rate = $fees*$_POST['currency_rate'];
-                            $fees_charged_rate = $full_amount_rate*$fees/100;
-                            $final_amount_rate = $full_amount_rate - $fees_charged_rate;
-                        } 
-
-                        $time        = time();
-
-                        $request_data = array(
-                            "wallet_type"               => 1,
-                            "user_id"                   => Wo_Secure($wo['user']['user_id']),
-                            "amount"                    => Wo_Secure($final_amount),
-                            "full_amount"               => $full_amount,
-                            'fees'                      => Wo_Secure($fees),
-                            "final"                     => Wo_Secure($final_amount),
-                            "amount_rated"              => $final_amount_rate,
-                            'fees_rated'                => Wo_Secure($fees_rate),
-                            "full_amount_rated"         => Wo_Secure($full_amount_rate),
-                            "iban"                      => !empty($_POST['iban']) ? Wo_Secure($_POST['iban']) : "",
-                            "country"                   => !empty($_POST['country']) ? Wo_Secure($_POST['country']) : "",
-                            "full_name"                 => Wo_Secure($userdata['name']),
-                            "swift_code"                => !empty($_POST['swift_code']) ? Wo_Secure($_POST['swift_code']) : "",
-                            "address"                   => Wo_Secure($userdata['address']),
-                            "type"                      => !empty($_POST['withdraw_method']) ? Wo_Secure($_POST['withdraw_method']) : "",
-                            "transfer_info"             => !empty($transfer_info) ? Wo_Secure($transfer_info) : "",
-                            "withdraw_country"          => !empty($_POST['country']) ? Wo_Secure($_POST['country']) : "",
-                            "personnel_info"            => !empty($_POST['personnel_info']) ? Wo_Secure($_POST['personnel_info']) : "",
-                            "sender_bank"               => !empty($_POST['sender_bank']) ? Wo_Secure($_POST['sender_bank']) : "",
-                            "currency_rate"             => !empty($_POST['currency_rate']) ? Wo_Secure($_POST['currency_rate']) : "",
-                            "currency_name"             => !empty($_POST['currency_name']) ? Wo_Secure($_POST['currency_name']) : "",
-                            "personnel_key"             => !empty($_POST['personnel_key']) ? Wo_Secure($_POST['personnel_key']) : "",
-                            'fees_charged'              => Wo_Secure($fees_charged),
-                            "contact_name"              => !empty($_POST['contact_name']) ? Wo_Secure($_POST['contact_name']) : "",
-                            "contact_mobile"            => !empty($_POST['contact_mobile']) ? Wo_Secure($_POST['contact_mobile']) : "",
-                            "momo_company"              => !empty($_POST['momo_company']) ? Wo_Secure($_POST['momo_company']) : "",
-                            "time"                      => $time,
-                        );
-
-                        $insert_payment = Wo_RequestNewPayment($full_amount, $fees_charged, $request_data);
+                        $amount = $_POST['amount'];
+                        if($_POST['currency_rate']!='' || $_POST['currency_rate']!=0){
+                            $amount = $_POST['amount']*$_POST['currency_rate'];
+                        }
+                        
+            $fees = $wo['config']['transaction_fee'];
+            $cal_fees = $amount*$fees/100;
+            
+            $insert_array['fees_charged'] = $cal_fees;
+            $insert_array['final'] =$amount - $cal_fees;
+                      
+                        $insert_payment = Wo_RequestNewPayment($wo['user']['user_id'], $_POST['amount'], $insert_array,$_POST['wallet_type']);
                        
                         if ($insert_payment) {
+                            
+                           
+                           
                             if($_POST['personnel_key']!='' || $_POST['personnel_key']!=0){
                                
                                 $country = Wo_CountryDetail($_POST['country']);
