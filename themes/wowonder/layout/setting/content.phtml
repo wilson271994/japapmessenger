@@ -106,90 +106,89 @@ if (isset($_GET['user']) && !empty($_GET['user']) && ($wo['is_admin'] === true |
 }
 $wo['setting'] = Wo_UserData($user_id);
 if ($wo['is_moderoter']) {
-	if ($wo['setting']['admin'] == 1) {
-		header("Location: " . $wo['config']['site_url']);
-		exit();
-	}
-} 
-$wo['setting']['fileds'] = Wo_UserFieldsData($user_id); 
+  if ($wo['setting']['admin'] == 1) {
+       header("Location: " . $wo['config']['site_url']);
+       exit();
+  }
+}
+$wo['setting']['fileds'] = Wo_UserFieldsData($user_id);
 $wo['setting_page'] = 'general-setting';
 $pages_array = array(
-	'general-setting',
-	'buy-crypto',
-	'stake-crypto',
-	'profile-setting',
-	'privacy-setting',
-	'change-password-setting',
-	'social-links',
-	'design-setting',
-	'avatar-setting',
-	'email-setting',
-	'verification',
-	'blocked-users',
-	'transaction_log',
-	'my_points',
-	'manage-sessions',
-	'notifications-settings',
-	'two-factor',
-	'my_info',
-	'invitation_links',
-	'experience',
-	'certifications',
-	'projects',
-	'tiers',
-	'change-pin',
-	'forget-pin'
+   'general-setting',
+   'buy-crypto',
+   'profile-setting',
+   'privacy-setting',
+   'change-password-setting',
+   'social-links',
+   'design-setting',
+   'avatar-setting',
+   'email-setting',
+   'verification',
+   'blocked-users',
+   'transaction_log',
+   'my_points',
+   'manage-sessions',
+   'notifications-settings',
+   'two-factor',
+   'my_info',
+   'invitation_links',
+   'experience',
+   'certifications',
+   'projects',
+   'tiers',
+   'change-pin',
+   'forget-pin'
 );
 if ($wo['setting']['user_id'] == $wo['user']['user_id']) {
-	$pages_array = array(
-		'general-setting',
-		'buy-crypto',
-		'stake-crypto',
-		'profile-setting',
-		'privacy-setting',
-		'change-password-setting',
-		'social-links',
-		'delete-account',
-		'design-setting',
-		'avatar-setting',
-		'email-setting',
-		'verification',
-		'blocked-users',
-		'transaction_log',
-		'my_points',
-		'manage-sessions',
-		'notifications-settings',
-		'two-factor',
-		'my_info',
-		'invitation_links',
-		'experience',
-		'certifications',
-		'projects',
-		'tiers',
-		'earnings',
-		'change-pin',
-		'forget-pin'
-	);
+  $pages_array = array(
+   'general-setting',
+   'buy-crypto',
+   'profile-setting',
+   'privacy-setting',
+   'change-password-setting',
+   'social-links',
+   'delete-account',
+   'design-setting',
+   'avatar-setting',
+   'email-setting',
+   'verification',
+   'blocked-users',
+   'transaction_log',
+   'my_points',
+   'manage-sessions',
+   'notifications-settings',
+   'two-factor',
+   'my_info',
+   'invitation_links',
+   'experience',
+   'certifications',
+   'projects',
+   'tiers',
+   'earnings',
+   'change-pin',
+   'forget-pin'
+   );
 }
 
 if ($wo['config']['store_system'] == 'on') {
-	$pages_array[] = 'addresses';
+  $pages_array[] = 'addresses';
 }
 if ($wo['config']['affiliate_system'] == 1) {
-	$pages_array[] = 'affiliates';
+  $pages_array[] = 'affiliates';
 }
 if ($wo['config']['affiliate_system'] == 1 || $wo['config']['point_allow_withdrawal'] == 1 || $wo['config']['funding_system'] == 1) {
 	$pages_array[] = 'payments';
 }
 
 if (!empty($_GET['page'])) {
-	if (in_array($_GET['page'], $pages_array)) {
-		$wo['setting_page'] = $_GET['page'];
-	}
+   if (in_array($_GET['page'], $pages_array)) {
 
-	if ($wo['config']['deleteAccount'] != 1 && $wo['setting_page'] == 'delete-account') {
-		$wo['setting_page'] = 'general-setting';
-	}
+      $wo['setting_page'] = $_GET['page'];
+   }
+
+   if ($wo['config']['deleteAccount'] != 1 && $wo['setting_page'] == 'delete-account') {
+   	$wo['setting_page'] = 'general-setting';
+   }
 }
 $wo['user_setting'] = '';
 if (!empty($_GET['user'])) {

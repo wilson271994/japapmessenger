@@ -50,7 +50,7 @@ if ($f == 'register') {
         if (in_array($_POST['username'], $wo['site_pages'])) {
             $errors = $error_icon . $wo['lang']['username_invalid_characters'];
         }
-        if (strlen($_POST['username']) < 5 OR strlen($_POST['username']) > 32) {
+        if (strlen($_POST['username']) < 5 or strlen($_POST['username']) > 32) {
             $errors = $error_icon . $wo['lang']['username_characters_length'];
         }
         if (!preg_match('/^[\w]+$/', $_POST['username'])) {
@@ -133,10 +133,10 @@ if ($f == 'register') {
         }
         if ($wo['config']['auto_username'] == 1) {
             if (!empty($_POST['first_name'])) {
-                $re_data['first_name'] = Wo_Secure($_POST['first_name'],1);
+                $re_data['first_name'] = Wo_Secure($_POST['first_name'], 1);
             }
             if (!empty($_POST['last_name'])) {
-                $re_data['last_name'] = Wo_Secure($_POST['last_name'],1);
+                $re_data['last_name'] = Wo_Secure($_POST['last_name'], 1);
             }
         }
         if ($gender == 'female') {
@@ -224,7 +224,9 @@ if ($f == 'register') {
                     'is_html' => true
                 );
                 $send              = Wo_SendMessage($send_message_data);
-                $errors            = $success_icon . $wo['lang']['successfully_joined_verify_label'];
+                $data              = array(
+                    'success' => $success_icon . $wo['lang']['successfully_joined_verify_label'],
+                );
             } else if ($wo['config']['sms_or_email'] == 'sms' && !empty($_POST['phone_num'])) {
                 $random_activation = Wo_Secure(rand(11111, 99999));
                 $message           = "Your confirmation code is: {$random_activation}";

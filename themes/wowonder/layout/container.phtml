@@ -8,7 +8,7 @@
       <meta name="keywords" content="<?php echo $wo['keywords'];?>">
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
       <meta name="pinterest-rich-pin" content="false" />
-      <?php
+      <?php 
       echo($wo['lang_og_meta']);
       if ($wo['page'] == 'maintenance') { ?>
       <meta name="robots" content="noindex">
@@ -73,7 +73,7 @@
       <meta name="twitter:title" content="<?php echo $wo['title'];?>" />
       <meta name="twitter:description" content="<?php echo $wo['description'];?>" />
       <meta name="twitter:image" content="<?php echo $wo['config']['theme_url'];?>/img/og.jpg" />
-      <?php }
+      <?php } 
       if ($wo['page'] == 'timeline') { ?>
       <meta property="og:type" content="article" />
       <meta property="og:image" content="<?php echo $wo['user_profile']['avatar']?>" />
@@ -163,12 +163,10 @@
       <?php if (!empty($_SERVER) && !empty($_SERVER['REQUEST_URI'])) {
         $link_text = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
         //$link_text = substr($wo['config']['site_url'], 0,strpos($wo['config']['site_url'], '://') + 2).parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        ?>
-        <link rel="canonical" href="<?php echo($link_text) ?>" />
+         ?>
+         <link rel="canonical" href="<?php echo($link_text) ?>" />
       <?php } ?>
-      
-      <link rel="shortcut icon" type="image/png" href="<?php echo $wo['config']['theme_url'];?>img/icon.png"/>
-
+      <link rel="shortcut icon" type="image/png" href="<?php echo $wo['config']['theme_url'];?>/img/icon.png"/>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/general-style-plugins.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>">
       <?php if($wo['language_type'] == 'rtl' && $wo['page'] != 'welcome') { ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/bootsrap-rtl.min.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>">
@@ -180,11 +178,11 @@
 
       <style>
         .opacity_start {
-          opacity: 0;
+          opacity: 0; 
           transition: all 0.5s;
         }
         .opacity_stop {
-          opacity: 1;
+          opacity: 1; 
           transition: all 0.5s;
         }
       </style>
@@ -194,16 +192,12 @@
       <?php } else { ?>
       <script src="<?php echo $wo['config']['theme_url'];?>/javascript/twilio-video.min.js?version=<?php echo $wo['config']['version']; ?>"></script>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/style.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>">
-
-      <!-- My custom css -->
-      <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/custom.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>">
-      
       <?php } ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/font-awesome-4.7.0/css/font-awesome.min.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>">
 
-      <?php if ($wo['page'] == 'messages') { ?>
-      <link href="<?php echo $wo['config']['theme_url'];?>/stylesheet/Krub.css?version=<?php echo $wo['config']['version']; ?>" rel="stylesheet">
-      <?php } ?>
+	  <?php if ($wo['page'] == 'messages') { ?>
+	  <link href="<?php echo $wo['config']['theme_url'];?>/stylesheet/Krub.css?version=<?php echo $wo['config']['version']; ?>" rel="stylesheet">
+	  <?php } ?>
 
      <?php if ($wo['page'] == 'welcome' && $wo['language_type'] == 'rtl') { ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/welcome_rtl.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>">
@@ -240,10 +234,10 @@
       <?php } ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/player/fluidplayer.min.css?version=<?php echo $wo['config']['version']; ?>" type="text/css"/>
       <script src="<?php echo $wo['config']['theme_url'];?>/player/fluidplayer.min.js?version=<?php echo $wo['config']['version']; ?>"></script>
-
+	  
 	  <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/player/plyr.css?version=<?php echo $wo['config']['version']; ?>" type="text/css"/>
       <script src="<?php echo $wo['config']['theme_url'];?>/player/plyr.js?version=<?php echo $wo['config']['version']; ?>"></script>
-
+	  
       <?php if ($wo['loggedin'] == true && $wo['page'] == 'home' && $wo['config']['web_push'] == 1) { ?>
       <link rel="manifest" href="<?php echo $wo['config']['theme_url'];?>/javascript/OneSignalSDKFiles/manifest.json?version=<?php echo $wo['config']['version']; ?>">
       <script src="<?php echo $wo['config']['theme_url'];?>/javascript/OneSignalSDK.js?version=<?php echo $wo['config']['version']; ?>" async='async'></script>
@@ -275,7 +269,7 @@
          });
        });
       </script>
-
+     
       <?php } ?>
       <style>
       <?php echo $wo['config']['styles_cc']; ?>
@@ -427,7 +421,7 @@
                      }
                      document.title = decodeHtml(json_data.title);
                      document_title = decodeHtml(json_data.title);
-                     $("html, body").animate({ scrollTop: 0 }, 150); 
+                     $("html, body").animate({ scrollTop: 0 }, 150);
                      Wo_FinishBar();
                      $('#hidden-content').empty();
                      $(document).ready(function() {
@@ -513,24 +507,21 @@
     <?php } ?>
     <script crossorigin="anonymous" src="<?php echo $wo['config']['theme_url'];?>/javascript/sdk.js?version=<?php echo $wo['config']['version']; ?>"></script>
 
-    <!-- Manage WEBSOCKET CHAT -->
     <script src="<?php echo $wo['config']['theme_url'];?>/javascript/socket.io.js?version=<?php echo $wo['config']['version']; ?>"></script>
-    <script>
+      <script>
       let nodejs_system = "<?php echo $wo['config']['node_socket_flow']; ?>";
       let socket = null
       let groupChatListener = {}
       $(()=>{
         <?php if ($wo['config']['node_socket_flow'] == "1"){ $parse = parse_url($wo['config']['site_url']);?>
         var main_hash_id = $('.main_session').val();
-        ;
         <?php if ($wo['config']['nodejs_ssl'] == "1") {?>
-          socket = io("https://<?php echo $parse['host'];?>:<?php echo $wo['config']['nodejs_ssl_port'];?>/?hash=" + main_hash_id, { transports: ['websocket'] })
+          socket = io("https://<?php echo $parse['host'];?>:<?php echo $wo['config']['nodejs_ssl_port'];?>/?hash=" + main_hash_id)
         <?php } else {?>
-         socket = io("http://<?php echo $parse['host'];?>:<?php echo $wo['config']['nodejs_port'];?>/?hash=" + main_hash_id, { transports: ['websocket'] })
+         socket = io("http://<?php echo $parse['host'];?>:<?php echo $wo['config']['nodejs_port'];?>/?hash=" + main_hash_id)
         <?php } ?>
         let recipient_ids = []
         let recipient_group_ids = []
-
         setTimeout(function(){
           var inputs = $("input.chat-user-id");
           $(".chat-wrapper").each(function(){
@@ -587,7 +578,7 @@
           }, 3000);
           $( '#re-calling-modal' ).remove();
           $('.modal-backdrop.in').hide();
-          Wo_CloseModels(); 
+          Wo_CloseModels();
           Wo_PlayAudioCall('stop');
           Wo_PlayVideoCall('stop');
         })
@@ -798,10 +789,10 @@
         }
         ?>
       });
-    </script>
-    <?php if ($wo['config']['job_system'] == 1 || $wo['config']['blogs'] == 1 || $wo['config']['website_mode'] == 'linkedin') { ?>
-      <script src="<?php echo $wo['config']['theme_url'];?>/javascript/bootstrap-tagsinput-latest/src/bootstrap-tagsinput.js?version=<?php echo $wo['config']['version']; ?>"></script>
-    <?php } ?>
+      </script>
+      <?php if ($wo['config']['job_system'] == 1 || $wo['config']['blogs'] == 1 || $wo['config']['website_mode'] == 'linkedin') { ?>
+        <script src="<?php echo $wo['config']['theme_url'];?>/javascript/bootstrap-tagsinput-latest/src/bootstrap-tagsinput.js?version=<?php echo $wo['config']['version']; ?>"></script>
+      <?php } ?>
 
 	  <?php if ($wo['config']['website_mode'] == 'askfm') { ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/website_mode/askfm.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>" />
@@ -812,7 +803,7 @@
     <?php }elseif ($wo['config']['website_mode'] == 'instagram') { ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/website_mode/instagram.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>" />
       <script src="<?php echo $wo['config']['theme_url'];?>/javascript/website_mode/instagram.js?version=<?php echo $wo['config']['version']; ?>"></script>
-    <?php }elseif ($wo['config']['website_mode'] == 'linkedin') { ?>`
+    <?php }elseif ($wo['config']['website_mode'] == 'linkedin') { ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/website_mode/linkedin.css<?php echo $wo['update_cache']; ?>?version=<?php echo $wo['config']['version']; ?>" />
       <script src="<?php echo $wo['config']['theme_url'];?>/javascript/website_mode/linkedin.js?version=<?php echo $wo['config']['version']; ?>"></script>
     <?php } ?>
@@ -823,13 +814,16 @@
       <?php } ?>
       <link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/javascript/green-audio-player/green-audio-player.css?version=<?php echo $wo['config']['version']; ?>" />
       <script src="<?php echo $wo['config']['theme_url'];?>/javascript/green-audio-player/green-audio-player.js?version=<?php echo $wo['config']['version']; ?>"></script>
-
+	  
 		<link rel="stylesheet" href="<?php echo $wo['config']['theme_url'];?>/stylesheet/flatpickr.min.css?version=<?php echo $wo['config']['version']; ?>">
 		<script src="<?php echo $wo['config']['theme_url'];?>/javascript/flatpickr.js?version=<?php echo $wo['config']['version']; ?>"></script>
    </head>
 
    <body <?php if ($wo['config']['chatSystem'] == 0) { ?> chat-off="true" <?php } ?>>
-    <input type="hidden" id="get_no_posts_name" value="<?php echo($wo['lang']['no_more_posts']); ?>">
+       
+       
+       
+      <input type="hidden" id="get_no_posts_name" value="<?php echo($wo['lang']['no_more_posts']); ?>">
     <?php $loadPage = Wo_LoadPage('thirdparty/theme-changer'); echo (!empty($loadPage)) ? $loadPage : '';?>
     <div id="focus-overlay"></div>
       <input type="hidden" class="seen_stories_users_ids" value="">
@@ -1567,7 +1561,7 @@
     </div>
 
     <a href="<?php echo $wo['config']['site_url'].'/checkout';?>" data-ajax="?link1=checkout" id="load_checkout" style="display: none;"></a>
-
+	
 	<div id="select-language" class="modal fade" data-keyboard="false">
 		<div class="modal-dialog modal-lg wow_mat_mdl lang_select_modal">
             <div class="modal-content">
@@ -1599,6 +1593,6 @@
             </div>
 		</div>
 	</div>
-
+	  
    </body>
 </html>

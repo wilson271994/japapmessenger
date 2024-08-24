@@ -5,22 +5,14 @@ if ($f == 'verificate-user') {
         'message' => ($error_icon . $wo['lang']['please_check_details'])
     );
     $error = false;
-    if (!isset($_POST['name']) || 
-        !isset($_POST['nid_number']) || 
-        !isset($_FILES['passport']) || 
-        !isset($_FILES['photo']) || 
-        !isset($_FILES['selfie']) || 
-        !isset($_FILES['pp4x4'])) {
+    if (!isset($_POST['name']) || !isset($_POST['text']) || !isset($_FILES['passport']) || !isset($_FILES['photo'])) {
         $error = true;
     } else {
         if (strlen($_POST['name']) < 5 || strlen($_POST['name']) > 50) {
             $error           = true;
             $data['message'] = $error_icon . $wo['lang']['username_characters_length'];
         }
-        if (!file_exists($_FILES['passport']['tmp_name']) || 
-            !file_exists($_FILES['photo']['tmp_name']) || 
-            !file_exists($_FILES['selfie']['tmp_name']) || 
-            !file_exists($_FILES['pp4x4']['tmp_name'])) {
+        if (!file_exists($_FILES['passport']['tmp_name']) || !file_exists($_FILES['photo']['tmp_name'])) {
             $error           = true;
             $data['message'] = $error_icon . $wo['lang']['please_select_passport_id'];
         }
@@ -48,42 +40,14 @@ if ($f == 'verificate-user') {
                 $data['message'] = $error_icon . $wo['lang']['user_picture_invalid'];
             }
         }
-        if (file_exists($_FILES["selfie"]["tmp_name"])) {
-            $image = getimagesize($_FILES["selfie"]["tmp_name"]);
-            if (!in_array($image[2], array(
-                IMAGETYPE_GIF,
-                IMAGETYPE_JPEG,
-                IMAGETYPE_PNG,
-                IMAGETYPE_BMP
-            ))) {
-                $error           = true;
-                $data['message'] = $error_icon . $wo['lang']['user_selfie_invalid'];
-            }
-        }
-        if (file_exists($_FILES["pp4x4"]["tmp_name"])) {
-            $image = getimagesize($_FILES["pp4x4"]["tmp_name"]);
-            if (!in_array($image[2], array(
-                IMAGETYPE_GIF,
-                IMAGETYPE_JPEG,
-                IMAGETYPE_PNG,
-                IMAGETYPE_BMP
-            ))) {
-                $error           = true;
-                $data['message'] = $error_icon . $wo['lang']['user_pp4x4_invalid'];
-            }
-        }
     }
     if (!$error) {
         $registration_data = array(
             'user_id' => $wo['user']['id'],
-            'message' => '',
+            'message' => Wo_Secure($_POST['text']),
             'user_name' => Wo_Secure($_POST['name']),
-            'expired_date' => Wo_Secure($_POST['expired_date']),
-            'nid_number' => Wo_Secure($_POST['nid_number']),
             'passport' => '',
             'photo' => '',
-            'selfie' => '',
-            'pp4x4' => '',
             'type' => 'User',
             'seen' => 0
         );
@@ -91,9 +55,7 @@ if ($f == 'verificate-user') {
         if ($last_id && is_numeric($last_id)) {
             $files       = array(
                 'passport' => $_FILES,
-                'photo' => $_FILES,
-                'selfie' => $_FILES,
-                'pp4x4' => $_FILES
+                'photo' => $_FILES
             );
             $update_data = array();
             foreach ($files as $key => $file) {

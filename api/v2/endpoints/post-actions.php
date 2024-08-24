@@ -34,7 +34,7 @@ if (empty($error_code)) {
 		} else {
 			$action = 'liked';
 		}
-		$like_data = array(	
+		$like_data = array(
 			'count' => Wo_CountLikes($_POST['post_id'])
 		);
 	} else if ($_POST['action'] == 'dislike') {
@@ -179,8 +179,6 @@ if (empty($error_code)) {
 			$error_code    = 8;
 			$error_message = 'reaction (POST) is missing';
 		}
-
-
 	}
 	if (!empty($action)) {
 		$response_data = array(
@@ -192,7 +190,6 @@ if (empty($error_code)) {
 		}
 		if (!empty($like_data)) {
 			$response_data['likes_data'] = $like_data;
-			$response_data['post_data'] = Wo_PostData(Wo_Secure($_POST['post_id']));
 		}
 		if (!empty($dislike_data)) {
 			$response_data['dislike_data'] = $dislike_data;
@@ -211,7 +208,6 @@ if (empty($error_code)) {
 		}
 		if ($_POST['action'] == 'reaction') {
 			$response_data['code'] = $code;
-			$response_data['post_data'] = Wo_PostData(Wo_Secure($_POST['post_id']));
 		}
 		if ($_POST['action'] == 'boost') {
 			$response_data['code'] = $code;

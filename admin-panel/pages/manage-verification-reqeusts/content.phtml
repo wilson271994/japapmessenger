@@ -45,50 +45,47 @@ $db->where('recipient_id',0)->where('admin',1)->where('seen',0)->where('type','v
             <div class="card">
                 <div class="card-body">
                   <h6 class="card-title">Manage Verification Reqeusts</h6>
-                    <div class="table-responsive1">
-                          <table class="table table-bordered table-striped table-hover">
-                              <thead>
-                                  <tr>
-                                    <th><input type="checkbox" id="check-all" class="filled-in check-all" ><label for="check-all"></label></th>
-                                    <th>ID 
-                                      <?php if (!empty($_GET['sort']) && $_GET['sort'] == 'DESC_i') { ?>
-                                          <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=ASC_i") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-up cursor-p"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-                                      <?php }else{ ?>
-                                          <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=DESC_i") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down cursor-p"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-                                      <?php } ?>
-                                    </th>
-                              <th>User</th>
-                              <th>Information</th>
-                              <th>Type 
-                                <?php if (!empty($_GET['sort']) && $_GET['sort'] == 'DESC_t') { ?>
-                                  <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=ASC_t") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-up cursor-p"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-                                <?php }else{ ?>
-                                  <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=DESC_t") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down cursor-p"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-                                <?php } ?>
-                              </th>
-                              <th>Status</th>
-                              <th>Action</th>
-                                  </tr>
-                              </thead>
-                              <tbody>
-                                  <?php 
-                                    foreach ($verif_requests as $value) {
-                                      $wo['verification'] = ToArray($value);
-                                      if (!empty($wo['verification']['user_id'])) {
-                                          $wo['verification']['request_from']       = Wo_UserData($wo['verification']['user_id']);
-                                          $wo['verification']['request_from']['id'] = $wo['verification']['user_id'];
-                                      } else if (!empty($wo['verification']['page_id'])) {
-                                          $wo['verification']['request_from']       = Wo_PageData($wo['verification']['page_id']);
-                                          $wo['verification']['request_from']['id'] = $wo['verification']['page_id'];
-                                      } else {
-                                          return false;
-                                      }
-                                      $wo['verification']['type'] = ($wo['verification']['type'] == 'User') ? 'User' : 'Page';
-                                        echo Wo_LoadAdminPage('manage-verification-reqeusts/list');
-                                    }
-                                    ?>
-                              </tbody>
-                          </table>
+                   <div class="table-responsive1">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                  <th><input type="checkbox" id="check-all" class="filled-in check-all" ><label for="check-all"></label></th>
+                                      <th>ID 
+                                        <?php if (!empty($_GET['sort']) && $_GET['sort'] == 'DESC_i') { ?>
+                                            <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=ASC_i") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-up cursor-p"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                                        <?php }else{ ?>
+                                            <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=DESC_i") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down cursor-p"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                                        <?php } ?></th>
+					                  <th>User</th>
+									  <th>Information</th>
+					                  <th>Type 
+                                        <?php if (!empty($_GET['sort']) && $_GET['sort'] == 'DESC_t') { ?>
+                                            <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=ASC_t") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-up cursor-p"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                                        <?php }else{ ?>
+                                            <svg onclick="location.href = '<?php echo(Wo_LoadAdminLinkSettings('manage-verification-reqeusts?page-id=1').$sort_link."&sort=DESC_t") ?>'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#000000" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down cursor-p"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                                        <?php } ?></th>
+					                  <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php 
+				                foreach ($verif_requests as $value) {
+                          $wo['verification'] = ToArray($value);
+                          if (!empty($wo['verification']['user_id'])) {
+                              $wo['verification']['request_from']       = Wo_UserData($wo['verification']['user_id']);
+                              $wo['verification']['request_from']['id'] = $wo['verification']['user_id'];
+                          } else if (!empty($wo['verification']['page_id'])) {
+                              $wo['verification']['request_from']       = Wo_PageData($wo['verification']['page_id']);
+                              $wo['verification']['request_from']['id'] = $wo['verification']['page_id'];
+                          } else {
+                              return false;
+                          }
+                          $wo['verification']['type'] = ($wo['verification']['type'] == 'User') ? 'User' : 'Page';
+				                    echo Wo_LoadAdminPage('manage-verification-reqeusts/list');
+				                }
+				                ?>
+                            </tbody>
+                        </table>
                     </div>
                     <div class="wo-admincp-feturepager">
                       <div class="pull-left">

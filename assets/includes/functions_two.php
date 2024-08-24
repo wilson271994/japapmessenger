@@ -11,6 +11,7 @@
 /* Script Main Functions (File 2) */
 // functions_tww.php
 require_once "app_start.php";
+
 use Twilio\Rest\Client;
 if (!empty($wo["config"]["adult_images_file"])) {
     putenv("GOOGLE_APPLICATION_CREDENTIALS=" . $wo["config"]["adult_images_file"]);

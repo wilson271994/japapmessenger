@@ -32,6 +32,9 @@ if (empty($error_code)) {
         if (!empty($_POST['add_view']) && $_POST['add_view'] == 1) {
             Wo_AddPostVideoView($post_id);
         }
+        
+        $post_comments = $post_data['get_post_comments'];
+        unset($post_data['get_post_comments']);
 
         $fetch = explode(',', $_POST['fetch']);
 		$data = array();

@@ -46,10 +46,10 @@ if (!empty($path['page']) && in_array($path['page'], $files) && file_exists('adm
 }
 $wo['user']['permission'] = json_decode($wo['user']['permission'], true);
 if (!empty($wo['user']['permission'][$page])) {
-  if (!empty($wo['user']['permission']) && $wo['user']['permission'][$page] == 0) {
-      header("Location: " . Wo_SeoLink('index.php?link1=welcome'));
-      exit();
-  }
+    if (!empty($wo['user']['permission']) && $wo['user']['permission'][$page] == 0) {
+        header("Location: " . Wo_SeoLink('index.php?link1=welcome'));
+        exit();
+    }
 }
 $wo['decode_android_v']  = $wo['config']['footer_background'];
 $wo['decode_android_value']  = base64_decode('I2FhYQ==');
@@ -67,8 +67,8 @@ $wo['script_root'] = dirname(__FILE__);
 $text = Wo_LoadAdminPage($page . '/content');
 ?>
 <input type="hidden" id="json-data" value='<?php
-echo htmlspecialchars(json_encode($data));
-?>'>
+                                            echo htmlspecialchars(json_encode($data));
+                                            ?>'>
 <?php
 echo $text;
 ?>

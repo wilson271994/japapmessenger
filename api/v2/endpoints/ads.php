@@ -148,20 +148,12 @@ if (!empty($_POST['type']) && in_array($_POST['type'], $required_fields)) {
                 'name' => $_FILES['media']['name'],
                 'size' => $_FILES["media"]["size"],
                 'type' => $_FILES["media"]["type"],
-                'types' => 'jpg,png,jpeg,bmp,gif,mp4,avi,mov',
+                'types' => 'jpg,png,bmp,gif,mp4,avi,mov',
                 'compress' => false
             );
             $media                         = Wo_ShareFile($fileInfo);
             $registration_data['ad_media'] = $media['filename'];
-
-            $last_id = '';
-            $fields = '`' . implode('`, `', array_keys($registration_data)) . '`';
-            $data   = '\'' . implode('\', \'', $registration_data) . '\'';
-            $sql                = " INSERT INTO ".T_USER_ADS." ({$fields}) VALUES ({$data})";
-            $query  = mysqli_query($sqlConnect, $sql);
-            if($query){
-                $last_id        = mysqli_insert_id($sqlConnect); 
-            }
+            $last_id                       = $db->insert(T_USER_ADS, $registration_data);
             $get_ad_data = Wo_GetUserAdData($last_id);
             foreach ($non_allowed as $key4 => $value4) {
               unset($get_ad_data['user_data'][$value4]);
@@ -189,9 +181,9 @@ if (!empty($_POST['type']) && in_array($_POST['type'], $required_fields)) {
             if (strlen($_POST['name']) < 3 || strlen($_POST['name']) > 100) {
                 $error_code    = 6;
                 $error_message = 'Please enter a valid company name!';
-            // } else if (!filter_var($_POST['website'], FILTER_VALIDATE_URL) || $_POST['website'] > 3000) {
-            //     $error_code    = 7;
-            //     $error_message = 'Please enter a valid link!';
+            } else if (!filter_var($_POST['website'], FILTER_VALIDATE_URL) || $_POST['website'] > 3000) {
+                $error_code    = 7;
+                $error_message = 'Please enter a valid link!';
             } else if (strlen($_POST['headline']) < 5 || strlen($_POST['headline']) > 200) {
                 $error_code    = 7;
                 $error_message = 'Please enter a valid title';
@@ -248,7 +240,7 @@ if (!empty($_POST['type']) && in_array($_POST['type'], $required_fields)) {
                         'name' => $_FILES['media']['name'],
                         'size' => $_FILES["media"]["size"],
                         'type' => $_FILES["media"]["type"],
-                        'types' => 'jpg,png,jpeg,bmp,gif,mp4,avi,mov',
+                        'types' => 'jpg,png,bmp,gif,mp4,avi,mov',
                         'compress' => false
                     );
                     $media                         = Wo_ShareFile($fileInfo);
@@ -263,21 +255,11 @@ if (!empty($_POST['type']) && in_array($_POST['type'], $required_fields)) {
 
                 
                 $user_id     = $wo['user']['id'];
-
-                foreach ($update_data as $field => $data) {
-                    $update[] = '`' . $field . '` = \'' . $data . '\'';
-                }
-                $impload   = implode(', ', $update);
-
-                $sql                = " UPDATE ".T_USER_ADS." SET {$impload} WHERE `id` = '{$adid}' AND `user_id` = '{$user_id}'";
-                $query  = mysqli_query($sqlConnect, $sql);
-               if($query){
-                    $update_data = Wo_GetUserAdData($adid );
-                    $response_data = array(
-                        'api_status' => 200,
-                        'data' => $update_data
-                    );
-               }
+                $db->where("id", $adid)->where("user_id", $user_id)->update(T_USER_ADS, $update_data);
+                $response_data = array(
+                                    'api_status' => 200,
+                                    'message' => "Your Ad successfully edited."
+                                );
             }
             else{
                 $error_code    = 12;

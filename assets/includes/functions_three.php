@@ -150,109 +150,6 @@ function Wo_IsUrl($uri) {
     }
     return false;
 }
-function Wo_GetProducts($filter_data = array()) {
-    global $wo, $sqlConnect;
-    $data      = array();
-    $query_one = " SELECT `id`, `user_id` FROM " . T_PRODUCTS . " WHERE status <> '1'";
-    if (!empty($filter_data['c_id'])) {
-        $category = $filter_data['c_id'];
-        $query_one .= " AND `category` = '{$category}'";
-    }
-    if (!empty($filter_data['sub_id'])) {
-        $sub_category = $filter_data['sub_id'];
-        $query_one .= " AND `sub_category` = '{$sub_category}'";
-    }
-    if (!empty($filter_data['after_id'])) {
-        if (is_numeric($filter_data['after_id'])) {
-            $after_id = Wo_Secure($filter_data['after_id']);
-            $query_one .= " AND `id` < '{$after_id}' AND `id` <> $after_id";
-        }
-    }
-    if (!empty($filter_data['keyword'])) {
-        $keyword = Wo_Secure($filter_data['keyword']);
-        $query_one .= " AND `name` LIKE '%{$keyword}%'";
-    }
-    if (!empty($filter_data['user_id'])) {
-        $user_id = Wo_Secure($filter_data['user_id']);
-        $query_one .= " AND `user_id` = '{$user_id}'";
-    }
-    if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_low' && !empty($filter_data['price'])) {
-        $price = Wo_Secure($filter_data['price']);
-        $query_one .= " AND `price` >= '{$price}'";
-    } else if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_high' && !empty($filter_data['price'])) {
-        $price = Wo_Secure($filter_data['price']);
-        $query_one .= " AND `price` <= '{$price}'";
-    }
-    if (!empty($filter_data['length'])) {
-        $user_lat  = $wo['user']['lat'];
-        $user_lng  = $wo['user']['lng'];
-        $unit      = 6371;
-        $query_one = " AND status <> '1'";
-        $distance  = Wo_Secure($filter_data['length']);
-        if (!empty($filter_data['c_id'])) {
-            $category = $filter_data['c_id'];
-            $query_one .= " AND `category` = '{$category}'";
-        }
-        if (!empty($filter_data['after_id'])) {
-            if (is_numeric($filter_data['after_id'])) {
-                $after_id = Wo_Secure($filter_data['after_id']);
-                $query_one .= " AND `id` < '{$after_id}' AND `id` <> $after_id";
-            }
-        }
-        if (!empty($filter_data['keyword'])) {
-            $keyword = Wo_Secure($filter_data['keyword']);
-            $query_one .= " AND `name` LIKE '%{$keyword}%'";
-        }
-        if (!empty($filter_data['user_id'])) {
-            $user_id = Wo_Secure($filter_data['user_id']);
-            $query_one .= " AND `user_id` = '{$user_id}'";
-        }
-        $query_one = "SELECT `id`, `user_id`, ( {$unit} * acos(cos(radians('$user_lat'))  *
-        cos(radians(lat)) * cos(radians(lng) - radians('$user_lng')) +
-        sin(radians('$user_lat')) * sin(radians(lat ))) ) AS distance
-        FROM " . T_PRODUCTS . " WHERE `lat` <> 0 AND `lng` <> 0 $query_one
-        HAVING distance < '$distance'";
-    }
-    $query_one .= " AND `active` = '1' ";
-    if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_low') {
-        $query_one .= " ORDER BY `price` ASC";
-    } else if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_high') {
-        $query_one .= " ORDER BY `price` DESC";
-    } else {
-        $query_one .= " ORDER BY `id` DESC";
-    }
-    if (!empty($filter_data['limit'])) {
-        if (is_numeric($filter_data['limit'])) {
-            $limit = Wo_Secure($filter_data['limit']);
-            $query_one .= " LIMIT {$limit}";
-        }
-    }
-    $sql = mysqli_query($sqlConnect, $query_one);
-    if (mysqli_num_rows($sql)) {
-        while ($fetched_data = mysqli_fetch_assoc($sql)) {
-            $products           = Wo_GetProduct($fetched_data['id']);
-            $products['seller'] = Wo_UserData($fetched_data['user_id']);
-            $data[]             = $products;
-        }
-    }
-    return $data;
-}
-function Wo_IsProductSold($id) {
-    global $sqlConnect, $wo;
-    if ($wo['loggedin'] == false) {
-        return false;
-    }
-    if (empty($id) || !is_numeric($id) || $id < 1) {
-        return false;
-    }
-    $id        = Wo_Secure($id);
-    $query_one = mysqli_query($sqlConnect, "SELECT COUNT(`id`) as `count` FROM " . T_PRODUCTS . " WHERE `id` = {$id} AND `status` = '1'");
-    if (mysqli_num_rows($query_one)) {
-        $sql_query_one = mysqli_fetch_assoc($query_one);
-        return ($sql_query_one['count'] == 1) ? true : false;
-    }
-    return false;
-}
 function Wo_RegisterProduct($registration_data) {
     global $wo, $sqlConnect;
     if (empty($registration_data)) {
@@ -276,105 +173,22 @@ function Wo_RegisterProduct($registration_data) {
     }
     return false;
 }
-function Wo_UpdateProductData($product_id, $update_data) {
-    global $wo, $sqlConnect;
-    if ($wo['loggedin'] == false) {
-        return false;
-    }
-    if (empty($product_id) || !is_numeric($product_id) || $product_id < 0) {
-        return false;
-    }
-    if (empty($update_data)) {
-        return false;
-    }
-    $product_id = Wo_Secure($product_id);
-    $post_id    = Wo_GetPostIDFromProdcutID($product_id);
-    if (empty($post_id)) {
-        return false;
-    }
-    if (Wo_IsPostOnwer($post_id, $wo['user']['user_id']) === false) {
-        return false;
-    }
-    $update = array();
-    if (!empty($update_data['description'])) {
-        $link_regex = '/(http\:\/\/|https\:\/\/|www\.)([^\ ]+)/i';
-        $i          = 0;
-        preg_match_all($link_regex, $update_data['description'], $matches);
-        foreach ($matches[0] as $match) {
-            $match_url                  = strip_tags($match);
-            $syntax                     = '[a]' . urlencode($match_url) . '[/a]';
-            $update_data['description'] = str_replace($match, $syntax, $update_data['description']);
-        }
-    }
-    foreach ($update_data as $field => $data) {
-        $update[] = '`' . $field . '` = \'' . Wo_Secure($data, 1,true,1) . '\'';
-    }
-    $impload   = implode(', ', $update);
-    $query_one = " UPDATE " . T_PRODUCTS . " SET {$impload} WHERE `id` = {$product_id}";
-    $query     = mysqli_query($sqlConnect, $query_one);
-    if ($query) {
-        return true;
-    }
-    return false;
-}
-function Wo_MarkPostAsSold($post_id = 0, $product_id = 0) {
-    global $sqlConnect, $wo;
-    if ($wo['loggedin'] == false) {
-        return false;
-    }
-    $user_id = Wo_Secure($wo['user']['user_id']);
-    $post_id = Wo_Secure($post_id);
-    if (empty($user_id) || !is_numeric($user_id) || $user_id < 1) {
-        return false;
-    }
-    if (empty($product_id) || !is_numeric($product_id) || $product_id < 1) {
-        return false;
-    }
-    if (empty($post_id) || !is_numeric($post_id) || $post_id < 1) {
-        return false;
-    }
-    if (Wo_PostExists($post_id) === false) {
-        return false;
-    }
-    if (Wo_IsPostOnwer($post_id, $user_id) === false) {
-        return false;
-    }
-    if (Wo_IsProductSold($product_id)) {
-        return false;
-    }
-    $query_text = "UPDATE " . T_PRODUCTS . " SET `status` = '1' WHERE `id` = '{$product_id}'";
-    $query_two  = mysqli_query($sqlConnect, $query_text);
-    if ($query_two) {
-        return true;
-    }
-}
-function Wo_GetPostIDFromProdcutID($id) {
-    global $sqlConnect;
-    if (empty($id) or !is_numeric($id) or $id < 1) {
-        return false;
-    }
-    $id            = Wo_Secure($id);
-    $query_one     = "SELECT `id` FROM " . T_POSTS . " WHERE `product_id` = '{$id}'";
-    $sql_query_one = mysqli_query($sqlConnect, $query_one);
-    if (mysqli_num_rows($sql_query_one)) {
-        $sql_fetch_one = mysqli_fetch_assoc($sql_query_one);
-        return $sql_fetch_one['id'];
-    }
-    return false;
-}
 function Wo_GetProduct($id = 0) {
     global $wo, $sqlConnect, $db;
+    $data = array();
     if (empty($id) or !is_numeric($id) or $id < 1) {
         return false;
     }
-    $query_wil = " SELECT * FROM " . T_PRODUCTS . " WHERE `id` = '{$id}' ORDER BY `id` DESC";
-    $request       = mysqli_query($sqlConnect, $query_wil);
-    if (mysqli_num_rows($request)) {
-        $fetched_data = mysqli_fetch_assoc($request);
+    $query_one = " SELECT * FROM " . T_PRODUCTS . " WHERE `id` = '{$id}' ORDER BY `id` DESC";
+    $sql       = mysqli_query($sqlConnect, $query_one);
+    if (mysqli_num_rows($sql)) {
+        $fetched_data = mysqli_fetch_assoc($sql);
         if (empty($fetched_data)) {
             return array();
         }
-    } 
+    } else {
+        return array();
+    }
     $fetched_data['images']           = Wo_GetProductImages($fetched_data['id']);
     $fetched_data['time_text']        = Wo_Time_Elapsed_String($fetched_data['time']);
     $fetched_data['post_id']          = Wo_GetPostIDFromProdcutID($fetched_data['id']);
@@ -418,9 +232,6 @@ function Wo_GetProduct($id = 0) {
     $fetched_data['reviews_count'] = $db->where('product_id', $fetched_data['id'])->getValue(T_PRODUCT_REVIEW, "count(id)");
     // $fetched_data['price_format']  = number_format($fetched_data['price'], 2,",",".");
     $fetched_data['price_format'] = number_format($fetched_data['price'], 2,".",".");
-    $fetched_data['store_commission'] = $wo['config']['store_commission'];
-    $fetched_data['store_shop_fee'] = $wo['config']['store_shop_fee'];
-    $fetched_data['store_tax'] = $wo['config']['store_tax'];
     return $fetched_data;
 }
 function Wo_DeleteProductImage($id) {
@@ -492,447 +303,6 @@ function Wo_ProductImageData($data = array()) {
     }
     return false;
 }
-function Wo_UserBasket($user_id, $limit = 0, $offset = 0) {
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-    $data = array();
-    $query_wil = " SELECT * FROM " . T_USERCARD . " WHERE `user_id` = '{$user_id}' ORDER BY `id` DESC";
-    $request       = mysqli_query($sqlConnect, $query_wil);
-    if (mysqli_num_rows($request)) {
-        while($fetched_data = mysqli_fetch_assoc($request)){
-            $fetched_data['product'] = Wo_GetProduct($fetched_data['product_id']);
-            $data[] = $fetched_data;
-        }
-    }
-    return array(
-        'api_status' => 200,
-        'data'       => $data
-    );
-}
-function Wo_IsProductInBasket($user_id, $product_id){
-    global $wo, $sqlConnect, $db;
-    $user_id        = Wo_Secure($user_id);
-    $product_id     = Wo_Secure($product_id);
-    $query_wil = " SELECT * FROM " . T_USERCARD . " WHERE `user_id` = '{$user_id}' AND `product_id` = '{$product_id}'";
-    $request = mysqli_query($sqlConnect, $query_wil);
-    if(mysqli_num_rows($request)){
-        $fetch_data = mysqli_fetch_assoc($request);
-        if($fetch_data['count'] >= 0){
-            return true;
-        }
-        return false;
-    }
-    return false;
-}
-function Wo_IsOwnerProductInBasket($id, $user_id){
-    global $wo, $sqlConnect, $db;
-    $user_id        = Wo_Secure($user_id);
-    $id             = Wo_Secure($id);
-    $query_wil = " SELECT * FROM " . T_USERCARD . " WHERE `id` = '{$id}' AND `user_id` = '{$user_id}'";
-    $request = mysqli_query($sqlConnect, $query_wil);
-    if(mysqli_num_rows($request)){
-        $fetch_data = mysqli_fetch_assoc($request);
-        if($fetch_data['count'] >= 0){
-            return true;
-        }
-        return false;
-    }
-    return false;
-}
-function Wo_AddProductToBasket($user_id, $product_id, $units) {
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $product_id         = Wo_Secure($product_id);
-    $user_id            = Wo_Secure($user_id);
-    $units              = Wo_Secure($units);
-
-    if(!Wo_IsProductInBasket($user_id , $product_id)){
-        $query_wil = "INSERT INTO " . T_USERCARD . " (`product_id`, `user_id`, `units`) VALUES ('{$product_id}', '{$user_id}', '{$units}')";
-        $request     = mysqli_query($sqlConnect, $query_wil);
-        if ($request) {
-            return array(
-                'api_status' => 200,
-                'message'    => 'Product is successfull add to the basket.'
-            );
-        }
-    }
-    return array(
-        'api_status' => 403,
-        'message'    => 'This product already Exist in Basket'
-    );
-}
-function Wo_RemoveProductFromBasket($id, $user_id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $id         = Wo_Secure($id);
-    $user_id    = Wo_Secure($user_id);
-
-    if(Wo_IsOwnerProductInBasket($id, $user_id)){
-        $query_wil = "DELETE FROM ". T_USERCARD. " WHERE `id` = '{$id}'";
-        $request = mysqli_query($sqlConnect, $query_wil);
-        if($request){
-            return array(
-                'api_status' => 200,
-                'message'    => 'Product remove from basket successfully'
-            );
-        }
-    }else{
-        return array(
-            'api_status' => 200,
-            'message'    => 'Basket cart is not the owner cart.'
-        );
-    }
-    return array(
-        'api_status' => 403,
-        'message'    => 'Basket Cart doesn\'t exist.'
-    );
-}
-function Wo_UpdateQtyProductInBasket($id, $user_id, $units){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-    $id = Wo_Secure($id);
-    $units = Wo_Secure($units);
-    $user_id = Wo_Secure($user_id);
-
-    $query_wil = "UPDATE ". T_USERCARD. " SET `units` = '{$units}' WHERE `id` = '{$id}' AND `user_id` = '{$user_id}'";
-    $request = mysqli_query($sqlConnect, $query_wil);
-    if($request){
-        return array(
-            'api_status' => 200,
-            'message'    => 'Quantity updated successfully.'
-        );
-    }
-    return array(
-        'api_status' => 500,
-        'message'    => 'Something when wrong!'
-    );
-}
-function Wo_ClearBasket($user_id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $user_id = Wo_Secure($user_id);
-
-    $query_wil = "DELETE FROM ". T_USERCARD. " WHERE `user_id` = '{$user_id}'";
-    $request = mysqli_query($sqlConnect, $query_wil);
-    if($request){
-        return array(
-            'api_status' => 200,
-            'message'    => 'Basket Clean successfully.'
-        );
-    }
-    return array(
-        'api_status' => 500,
-        'message'    => 'error in the form.'
-    );
-}
-
-/**
- * Manage User Address
- */
-function Wo_UserAddresses($user_id, $limit = 0, $offset = 0) {
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-    $data = array();
-    $user_id        = Wo_Secure($user_id);
-    $query_wil = " SELECT * FROM " . T_USER_ADDRESS . " WHERE `user_id` = '{$user_id}' ORDER BY `id` DESC";
-    $request       = mysqli_query($sqlConnect, $query_wil);
-    if (mysqli_num_rows($request)) {
-        while($fetched_data = mysqli_fetch_assoc($request)){
-            $data[] = $fetched_data;
-        }
-    }
-    return array(
-        'api_status' => 200,
-        'data'       => $data
-    );
-}
-function Wo_UserAddress($id) {
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-    $id        = Wo_Secure($id);
-    $query_wil = " SELECT * FROM " . T_USER_ADDRESS . " WHERE `id` = '{$id}'";
-    $request       = mysqli_query($sqlConnect, $query_wil);
-    if (mysqli_num_rows($request)) {
-        while($fetched_data = mysqli_fetch_assoc($request)){
-            return $fetched_data;
-        }
-    }
-}
-function Wo_IsUserAddressExist($user_id, $name, $phone, $country, $city, $zip, $address){
-    global $wo, $sqlConnect, $db;
-
-    $user_id            = Wo_Secure($user_id);
-    $name               = Wo_Secure($name);
-    $phone              = Wo_Secure($phone);
-    $country            = Wo_Secure($country);
-    $city               = Wo_Secure($city);
-    $zip                = Wo_Secure($zip);
-    $address            = Wo_Secure($address);
-
-    $query_wil = " SELECT * FROM " . T_USER_ADDRESS . " WHERE `user_id` = '{$user_id}' AND `name` = '{$name}' AND `phone` = '{$phone}' AND `country` = '{$country}' AND  `city` = '{$city}' AND `zip` = '{$zip}' AND `address` = '{$address}'";
-    $request = mysqli_query($sqlConnect, $query_wil);
-    if(mysqli_num_rows($request)){
-        $fetch_data = mysqli_fetch_assoc($request);
-        if($fetch_data['count'] >= 0){
-            return true;
-        }
-        return false;
-    }
-    return false;
-}
-function Wo_IsUserAddress($user_id, $id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $user_id            = Wo_Secure($user_id);
-    $id                 = Wo_Secure($id);
-
-    $query_wil = "SELECT * FROM ". T_USER_ADDRESS." WHERE `user_id` = '{$user_id}' AND `id` = '{$id}'";
-    $request    = mysqli_query($sqlConnect, $query_wil);
-    if(mysqli_num_rows($request)){
-        $fetch_data = mysqli_fetch_assoc($request);
-        if($fetch_data['count'] >= 0){
-            return true;
-        }
-        return false;
-    }
-    return false;
-
-}
-function Wo_CreateUserAddress($user_id, $name, $phone, $country, $city, $zip, $address) {
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $user_id            = Wo_Secure($user_id);
-    $name               = Wo_Secure($name);
-    $phone              = Wo_Secure($phone);
-    $country            = Wo_Secure($country);
-    $city               = Wo_Secure($city);
-    $zip                = Wo_Secure($zip);
-    $address            = Wo_Secure($address);
-    $time               = time();
-
-    if(!Wo_IsUserAddressExist($user_id, $name, $phone, $country, $city, $zip, $address)){
-        $query_wil = "INSERT INTO " . T_USER_ADDRESS . " (`user_id`, `name`, `phone`, `country`, `city`, `zip`, `address`, `time`) VALUES ('{$user_id}', '{$name}', '{$phone}', '{$country}', '{$city}', '{$zip}', '{$address}', '$time')";
-        $request     = mysqli_query($sqlConnect, $query_wil);
-        if ($request) {
-            $address = mysqli_insert_id($sqlConnect);
-            return array(
-                'api_status' => 200,
-                'data'    => Wo_UserAddress($address)
-            );
-        }
-    }
-    return array(
-        'api_status' => 403,
-        'message'    => 'Address with same information already exist!'
-    );
-}
-function Wo_UpdateUserAddress($user_id, $name, $phone, $country, $city, $zip, $address, $id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $user_id            = Wo_Secure($user_id);
-    $name               = Wo_Secure($name);
-    $phone              = Wo_Secure($phone);
-    $country            = Wo_Secure($country);
-    $city               = Wo_Secure($city);
-    $zip                = Wo_Secure($zip);
-    $address            = Wo_Secure($address);
-    $id                 = Wo_Secure($id);
-
-    if(Wo_IsUserAddress($user_id, $id)){
-        $query_wil = "UPDATE ". T_USER_ADDRESS. " SET `name` = '{$name}', `phone` = '{$phone}', `country` = '{$country}', `city` = '{$city}', `zip` = '{$zip}', `address` = '{$address}' WHERE `id` = '{$id}' AND `user_id` = '{$user_id}'";
-        $request = mysqli_query($sqlConnect, $query_wil);
-        if($request){
-            $address = mysqli_insert_id($sqlConnect);
-            return array(
-                'api_status' => 200,
-                'data'    => Wo_UserAddress($id)
-            );
-        }
-    }
-    return array(
-        'api_status' => 500,
-        'message'    => 'Address is not de user owner!'
-    );
-}
-function Wo_DeleteUserAddress($user_id, $id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $id         = Wo_Secure($id);
-    $user_id    = Wo_Secure($user_id);
-
-    if(Wo_IsUserAddress($user_id, $id)){
-        $query_wil = "DELETE FROM ". T_USER_ADDRESS. " WHERE `id` = '{$id}'";
-        $request = mysqli_query($sqlConnect, $query_wil);
-        if($request){
-            return array(
-                'api_status' => 200,
-                'message'    => 'Address delete successfully'
-            );
-        }
-    }else{
-        return array(
-            'api_status' => 200,
-            'message'    => 'Address the user owner.'
-        );
-    }
-    return array(
-        'api_status' => 403,
-        'message'    => 'Address doesn\'t exist.'
-    );
-}
-
-/***
- * manage notification
- */
-function Wo_IsNotification($id, $user_id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $id                 = Wo_Secure($id);
-    $user_id            = Wo_Secure($user_id); 
-
-    $query_wil = "SELECT * FROM ". T_NOTIFICATION." WHERE `id` = '{$id}' AND `recipient_id` = '{$user_id}'";
-    $request    = mysqli_query($sqlConnect, $query_wil);
-    if(mysqli_num_rows($request)){
-        $fetch_data = mysqli_fetch_assoc($request);
-        if($fetch_data['count'] >= 0){
-            return true;
-        }
-        return false;
-    }
-    return false;
-}
-function Wo_ReadNotification($id, $user_id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $id             = Wo_Secure($id);
-    $user_id        = Wo_Secure($user_id);
-    $read_status    = Wo_Secure(1);
-
-    if(Wo_IsNotification($id, $user_id)){
-        $query_wil = "UPDATE ". T_NOTIFICATION. " SET `seen` = '{$read_status}' WHERE `id` = '{$id}' AND `recipient_id` = '{$user_id}'";
-        $request = mysqli_query($sqlConnect, $query_wil);
-        if($request){
-            return array(
-                'api_status' => 200,
-                'message'    => 'Notif read successfully'
-            );
-        }
-    }else{
-        return array(
-            'api_status' => 403,
-            'message'    => 'User is not the owner.'
-        );
-    }
-}
-function Wo_DeleteNotification($id, $user_id){
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-
-    $id             = Wo_Secure($id);
-    $user_id        = Wo_Secure($user_id);
-    $read_status    = Wo_Secure(1);
-
-    if(Wo_IsNotification($id, $user_id)){
-        $query_wil = "DELETE FROM ". T_NOTIFICATION. " WHERE `id` = '{$id}' AND `recipient_id` = '{$user_id}'";
-        $request = mysqli_query($sqlConnect, $query_wil);
-        if($request){
-            return array(
-                'api_status' => 200,
-                'message'    => 'Notif delete successfully'
-            );
-        }
-    }else{
-        return array(
-            'api_status' => 403,
-            'message'    => 'User is not the owner.'
-        );
-    }
-}
-
-/**
- * MANAGE TRANSACTION 
- */
- function Wo_GetAllTransactionHistory($user_id = 0) {
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-    $user_id  = Wo_Secure($user_id);
-    $data  = array();
-    $query_wil     = "SELECT * FROM " . T_PAYMENT_TRANSACTIONS . " WHERE `userid` = '{$user_id}' ORDER BY `transaction_dt` DESC";
-    $sql_query_one = mysqli_query($sqlConnect, $query_wil);
-    if (mysqli_num_rows($sql_query_one)) {
-        while ($fetched_data = mysqli_fetch_assoc($sql_query_one)) {
-            $data[]    = $fetched_data;
-        }
-    }
-    return array(
-        'api_status' => 200,
-        'data'       => $data
-    );
-}
-
-/**
- * MANAGE AFFILIATION 
- */
-function Wo_GetUserAffiliation($user_id = 0) {
-    global $wo, $sqlConnect, $db;
-    if(!$wo['loggedin']){
-        return false;
-    }
-    $user_id  = Wo_Secure($user_id);
-    $data  = array();
-    $query_wil     = "SELECT * FROM " . T_USERS . " WHERE `referrer` = '{$user_id}' ORDER BY `user_id` DESC";
-    $sql_query_one = mysqli_query($sqlConnect, $query_wil);
-    if (mysqli_num_rows($sql_query_one)) {
-        while ($fetched_data = mysqli_fetch_assoc($sql_query_one)) {
-            $fetched_data['user_data']    = Wo_UserData($fetched_data['user_id']);
-            $data[]                       = $fetched_data;
-        }
-    }
-    return array(
-        'api_status' => 200,
-        'data'       => $data
-    );
-}
-        
 function Wo_GetWelcomeFileds() {
     global $wo, $sqlConnect;
     $data      = array();
@@ -954,6 +324,108 @@ function Wo_GetWelcomeFileds() {
         }
     }
     return $data;
+}
+function Wo_MarkPostAsSold($post_id = 0, $product_id = 0) {
+    global $sqlConnect, $wo;
+    if ($wo['loggedin'] == false) {
+        return false;
+    }
+    $user_id = Wo_Secure($wo['user']['user_id']);
+    $post_id = Wo_Secure($post_id);
+    if (empty($user_id) || !is_numeric($user_id) || $user_id < 1) {
+        return false;
+    }
+    if (empty($product_id) || !is_numeric($product_id) || $product_id < 1) {
+        return false;
+    }
+    if (empty($post_id) || !is_numeric($post_id) || $post_id < 1) {
+        return false;
+    }
+    if (Wo_PostExists($post_id) === false) {
+        return false;
+    }
+    if (Wo_IsPostOnwer($post_id, $user_id) === false) {
+        return false;
+    }
+    if (Wo_IsProductSold($product_id)) {
+        return false;
+    }
+    $query_text = "UPDATE " . T_PRODUCTS . " SET `status` = '1' WHERE `id` = '{$product_id}'";
+    $query_two  = mysqli_query($sqlConnect, $query_text);
+    if ($query_two) {
+        return true;
+    }
+}
+function Wo_IsProductSold($id) {
+    global $sqlConnect, $wo;
+    if ($wo['loggedin'] == false) {
+        return false;
+    }
+    if (empty($id) || !is_numeric($id) || $id < 1) {
+        return false;
+    }
+    $id        = Wo_Secure($id);
+    $query_one = mysqli_query($sqlConnect, "SELECT COUNT(`id`) as `count` FROM " . T_PRODUCTS . " WHERE `id` = {$id} AND `status` = '1'");
+    if (mysqli_num_rows($query_one)) {
+        $sql_query_one = mysqli_fetch_assoc($query_one);
+        return ($sql_query_one['count'] == 1) ? true : false;
+    }
+    return false;
+}
+function Wo_GetPostIDFromProdcutID($id) {
+    global $sqlConnect;
+    if (empty($id) or !is_numeric($id) or $id < 1) {
+        return false;
+    }
+    $id            = Wo_Secure($id);
+    $query_one     = "SELECT `id` FROM " . T_POSTS . " WHERE `product_id` = '{$id}'";
+    $sql_query_one = mysqli_query($sqlConnect, $query_one);
+    if (mysqli_num_rows($sql_query_one)) {
+        $sql_fetch_one = mysqli_fetch_assoc($sql_query_one);
+        return $sql_fetch_one['id'];
+    }
+    return false;
+}
+function Wo_UpdateProductData($product_id, $update_data) {
+    global $wo, $sqlConnect;
+    if ($wo['loggedin'] == false) {
+        return false;
+    }
+    if (empty($product_id) || !is_numeric($product_id) || $product_id < 0) {
+        return false;
+    }
+    if (empty($update_data)) {
+        return false;
+    }
+    $product_id = Wo_Secure($product_id);
+    $post_id    = Wo_GetPostIDFromProdcutID($product_id);
+    if (empty($post_id)) {
+        return false;
+    }
+    if (Wo_IsPostOnwer($post_id, $wo['user']['user_id']) === false) {
+        return false;
+    }
+    $update = array();
+    if (!empty($update_data['description'])) {
+        $link_regex = '/(http\:\/\/|https\:\/\/|www\.)([^\ ]+)/i';
+        $i          = 0;
+        preg_match_all($link_regex, $update_data['description'], $matches);
+        foreach ($matches[0] as $match) {
+            $match_url                  = strip_tags($match);
+            $syntax                     = '[a]' . urlencode($match_url) . '[/a]';
+            $update_data['description'] = str_replace($match, $syntax, $update_data['description']);
+        }
+    }
+    foreach ($update_data as $field => $data) {
+        $update[] = '`' . $field . '` = \'' . Wo_Secure($data, 1,true,1) . '\'';
+    }
+    $impload   = implode(', ', $update);
+    $query_one = " UPDATE " . T_PRODUCTS . " SET {$impload} WHERE `id` = {$product_id}";
+    $query     = mysqli_query($sqlConnect, $query_one);
+    if ($query) {
+        return true;
+    }
+    return false;
 }
 function LinkedinSearch($filter_data = array()) {
     global $wo, $sqlConnect;
@@ -1087,6 +559,93 @@ function LinkedinSearch($filter_data = array()) {
                 $page['sort_type'] = 'page';
                 $data[]            = $page;
             }
+        }
+    }
+    return $data;
+}
+function Wo_GetProducts($filter_data = array()) {
+    global $wo, $sqlConnect;
+    $data      = array();
+    $query_one = " SELECT `id`, `user_id` FROM " . T_PRODUCTS . " WHERE status <> '1'";
+    if (!empty($filter_data['c_id'])) {
+        $category = $filter_data['c_id'];
+        $query_one .= " AND `category` = '{$category}'";
+    }
+    if (!empty($filter_data['sub_id'])) {
+        $sub_category = $filter_data['sub_id'];
+        $query_one .= " AND `sub_category` = '{$sub_category}'";
+    }
+    if (!empty($filter_data['after_id'])) {
+        if (is_numeric($filter_data['after_id'])) {
+            $after_id = Wo_Secure($filter_data['after_id']);
+            $query_one .= " AND `id` < '{$after_id}' AND `id` <> $after_id";
+        }
+    }
+    if (!empty($filter_data['keyword'])) {
+        $keyword = Wo_Secure($filter_data['keyword']);
+        $query_one .= " AND `name` LIKE '%{$keyword}%'";
+    }
+    if (!empty($filter_data['user_id'])) {
+        $user_id = Wo_Secure($filter_data['user_id']);
+        $query_one .= " AND `user_id` = '{$user_id}'";
+    }
+    if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_low' && !empty($filter_data['price'])) {
+        $price = Wo_Secure($filter_data['price']);
+        $query_one .= " AND `price` >= '{$price}'";
+    } else if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_high' && !empty($filter_data['price'])) {
+        $price = Wo_Secure($filter_data['price']);
+        $query_one .= " AND `price` <= '{$price}'";
+    }
+    if (!empty($filter_data['length'])) {
+        $user_lat  = $wo['user']['lat'];
+        $user_lng  = $wo['user']['lng'];
+        $unit      = 6371;
+        $query_one = " AND status <> '1'";
+        $distance  = Wo_Secure($filter_data['length']);
+        if (!empty($filter_data['c_id'])) {
+            $category = $filter_data['c_id'];
+            $query_one .= " AND `category` = '{$category}'";
+        }
+        if (!empty($filter_data['after_id'])) {
+            if (is_numeric($filter_data['after_id'])) {
+                $after_id = Wo_Secure($filter_data['after_id']);
+                $query_one .= " AND `id` < '{$after_id}' AND `id` <> $after_id";
+            }
+        }
+        if (!empty($filter_data['keyword'])) {
+            $keyword = Wo_Secure($filter_data['keyword']);
+            $query_one .= " AND `name` LIKE '%{$keyword}%'";
+        }
+        if (!empty($filter_data['user_id'])) {
+            $user_id = Wo_Secure($filter_data['user_id']);
+            $query_one .= " AND `user_id` = '{$user_id}'";
+        }
+        $query_one = "SELECT `id`, `user_id`, ( {$unit} * acos(cos(radians('$user_lat'))  *
+        cos(radians(lat)) * cos(radians(lng) - radians('$user_lng')) +
+        sin(radians('$user_lat')) * sin(radians(lat ))) ) AS distance
+        FROM " . T_PRODUCTS . " WHERE `lat` <> 0 AND `lng` <> 0 $query_one
+        HAVING distance < '$distance'";
+    }
+    $query_one .= " AND `active` = '1' ";
+    if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_low') {
+        $query_one .= " ORDER BY `price` ASC";
+    } else if (!empty($filter_data['order_by']) && $filter_data['order_by'] == 'price_high') {
+        $query_one .= " ORDER BY `price` DESC";
+    } else {
+        $query_one .= " ORDER BY `id` DESC";
+    }
+    if (!empty($filter_data['limit'])) {
+        if (is_numeric($filter_data['limit'])) {
+            $limit = Wo_Secure($filter_data['limit']);
+            $query_one .= " LIMIT {$limit}";
+        }
+    }
+    $sql = mysqli_query($sqlConnect, $query_one);
+    if (mysqli_num_rows($sql)) {
+        while ($fetched_data = mysqli_fetch_assoc($sql)) {
+            $products           = Wo_GetProduct($fetched_data['id']);
+            $products['seller'] = Wo_UserData($fetched_data['user_id']);
+            $data[]             = $products;
         }
     }
     return $data;
@@ -1338,7 +897,7 @@ function Wo_UpdateCustomPageData($id, $update_data) {
         $update[] = '`' . $field . '` = \'' . Wo_Secure($data, 0) . '\'';
     }
     $impload   = implode(', ', $update);
-    $query_one = "UPDATE " . T_CUSTOM_PAGES . " SET {$impload} WHERE `id` = {$id} "; 
+    $query_one = "UPDATE " . T_CUSTOM_PAGES . " SET {$impload} WHERE `id` = {$id} ";
     $query     = mysqli_query($sqlConnect, $query_one);
     if ($query) {
         return true;
@@ -1365,41 +924,46 @@ function Wo_GetReferrers($user_id = 0) {
     }
     return $data;
 }
-function Wo_UpdateWallet($user_id = 0, $full_amount = 0, $fees_charged = 0, $type = '+', $notes) { 
+
+
+function Wo_UpdateWallet($user_id = 0, $balance = 0, $type = '+',$notes,$fees=0) {
     global $sqlConnect, $wo;
     if (empty($user_id) || !is_numeric($user_id) || $user_id < 0) {
         return false;
     }
-    if (empty($full_amount)) {
+    if (empty($balance)) {
         return false;
     }
     $user_id   = Wo_Secure($user_id);
-    $full_amount   = Wo_Secure($full_amount);
-    $fees_charged   = Wo_Secure($fees_charged);
-    $userdata = Wo_UserData($wo['user']['user_id']);
-
-    $wallet = 0;
-
-    if ($type == '+') {
-        $wallet         = $userdata['wallet'] + $full_amount;
-    }else if($type == '-'){
-        $wallet         = $userdata['wallet'] - $full_amount;
-    }
-
-    //amount that was received by the customer without charges
-    $received_amount = $full_amount - $fees_charged;
-
+    $balance   = Wo_Secure($balance);
+   $userdata = Wo_UserData($wo['user']['user_id']);
+   $result = '';
+   $wallet = 0;
+   if ($type == '+') {
+       $wallet     = $userdata['wallet'] + ($balance+$fees);
+       
+   }else{
+       if($userdata['wallet']>$balance){
+           
+            $wallet     = $userdata['wallet'] - ($balance+$fees);
+       }else{
+           
+           return false;
+       }
+   }
     $result     = mysqli_query($sqlConnect, "UPDATE " . T_USERS . " SET `wallet` = '$wallet' WHERE `user_id` = '$user_id'");
-    
+   
+   $balance = $balance + $fees;
+   
     $date = date('Y-m-d H:i:s');
-
-    $sql   = "INSERT " . T_PAYMENT_TRANSACTIONS . " (`userid`, `kind`, `amount`, transaction_dt,notes,fees) VALUES ('$user_id','WITHDRAWAL' ,$received_amount , '".$date."','".$notes."',$fees_charged)";
+    $sql   = "INSERT " . T_PAYMENT_TRANSACTIONS . " (`userid`, `kind`, `amount`, transaction_dt,notes,fees) VALUES ('$user_id','WITHDRAWAL' ,$balance , '".$date."','".$notes."',$fees)";
     $query = mysqli_query($sqlConnect, $sql);
     if ($query) {
         return true;
     }
     return false;
 }
+
 function Wo_RequestTransferWallet($user_id = 0, $balance = 0) {
     global $sqlConnect, $wo;
     if (empty($user_id) || !is_numeric($user_id) || $user_id < 0) {
@@ -1410,9 +974,9 @@ function Wo_RequestTransferWallet($user_id = 0, $balance = 0) {
     }
     $user_id   = Wo_Secure($user_id);
     $balance   = Wo_Secure($balance);
-    $userdata = Wo_UserData($wo['user']['user_id']);
-    $result = '';
-    $wallet = 0;
+   $userdata = Wo_UserData($wo['user']['user_id']);
+   $result = '';
+   $wallet = 0;
     $wallet     = $userdata['wallet'] += $balance;
     $result     = mysqli_query($sqlConnect, "UPDATE " . T_USERS . " SET `wallet` = '$wallet' , balance = 0 WHERE `user_id` = '$user_id'");
    
@@ -1424,16 +988,18 @@ function Wo_RequestTransferWallet($user_id = 0, $balance = 0) {
     }
     return false;
 }
-function Wo_UpdateBalance($user_id = 0, $amount = 0, $type = '+',$withdrawal = '') {
+
+
+function Wo_UpdateBalance($user_id = 0, $balance = 0, $type = '+',$withdrawal = '') {
     global $wo, $sqlConnect;
     if (empty($user_id) || !is_numeric($user_id) || $user_id < 0) {
         return false;
     }
-    if (empty($amount)) {
+    if (empty($balance)) {
         return false;
     }
     $user_id   = Wo_Secure($user_id);
-    $balance   = Wo_Secure($amount);
+    $balance   = Wo_Secure($balance);
     $c_balance   = Wo_Secure($balance);
     $user_data = Wo_UserData($user_id);
     $converted_points = $user_data['converted_points'];
@@ -1472,27 +1038,53 @@ function Wo_UpdateBalance($user_id = 0, $amount = 0, $type = '+',$withdrawal = '
     }
     return false;
 }
-function Wo_RequestNewPayment($full_amount = 0, $fees_charged = 0, $request_data = array()) {
-    global $sqlConnect, $db,$wo;
-   
-    $user_id = Wo_Secure($wo['user']['user_id']);
-    $full_amount  = Wo_Secure($full_amount);
-    $fees_charged  = Wo_Secure($fees_charged);
 
+
+function Wo_RequestNewPayment($user_id = 0, $amount = 0, $insert_array = array(), $wallet_type=1) {
+    global $sqlConnect, $db,$wo;
+    if (empty($user_id)) {
+        return false;
+    }
+    if (empty($amount)) {
+        return false;
+    }
+    $user_id = Wo_Secure($user_id);
+    $amount  = Wo_Secure($amount);
     if (Wo_IsUserPaymentRequested($user_id) === true) {
         return false;
     }
-    
+    $user_data   = Wo_UserData($user_id);
+    $full_amount = Wo_Secure($user_data['balance']);
+    $time        = time();
+    $options     = array(
+        "iban" => "",
+        "country" => "",
+        "full_name" => "",
+        "swift_code" => "",
+        "address" => "",
+        "type" => "",
+        "transfer_info" => "",
+        "withdraw_country"=>"",
+        "personnel_info"=>"",
+        "sender_bank"=>"",
+        "currency_rate"=>"",
+        "currency_name"=>"",
+        "personnel_key"=>"",
+        'fees_charged'=>"",
+        "final"=>"",
+        "contact_name"=>"",
+        "contact_mobile"=>"",
+    );
     $notes = "Your withdrawal request has been proceed, your account will be recharged in 72 hours please wait..!!";
-
-    $fields = '`' . implode('`, `', array_keys($request_data)) . '`';
-    $data   = '\'' . implode('\', \'', $request_data) . '\'';
-
-    $query_text  = "INSERT INTO " . T_A_REQUESTS . " ({$fields})  VALUES ({$data})";
+    $fees = $wo['config']['transaction_fee'];
+    $fee_charged = $amount*$fees/100;
+    $amount = $amount - $fee_charged;
+    Wo_UpdateWallet($user_id, $amount, '-',$notes,$fee_charged);
+                           
+    $args        = array_merge($options, $insert_array);
+    $query_text  = "INSERT INTO " . T_A_REQUESTS . " (`user_id`, `amount`, `full_amount`, `time`, `iban`, `country`, `full_name`, `swift_code`, `address`, `type`, `transfer_info`,`wallet_type`,`fees`,`withdraw_country`,personnel_info,sender_bank,currency_rate,currency_name,personnel_key,fees_charged,final,contact_name,contact_mobile)  VALUES ('$user_id', '$amount', '$full_amount', '$time', '" . $args['iban'] . "', '" . $args['country'] . "', '" . $args['full_name'] . "', '" . $args['swift_code'] . "', '" . $args['address'] . "', '" . $args['type'] . "', '" . $args['transfer_info'] . "',$wallet_type,$fee_charged,'".$args['withdraw_country']."','".$args['personnel_info']."','".$args['sender_bank']."','".$args['currency_rate']."','".$args['currency_name']."','".$args['personnel_key']."',".$args['fees_charged'].",".$args['final'].",'".$args['contact_name']."','".$args['contact_mobile']."')";
     $query       = mysqli_query($sqlConnect, $query_text);
-    
     if ($query) {
-        Wo_UpdateWallet($user_id, $full_amount, $fees_charged, '-', $notes);
         $notification_data_array = array(
             'recipient_id' => 0,
             'type' => 'with',
@@ -1504,6 +1096,8 @@ function Wo_RequestNewPayment($full_amount = 0, $fees_charged = 0, $request_data
     }
     return false;
 }
+
+
 function Wo_approvePayment($user_id = 0, $amount = 0, $fees) {
     global $sqlConnect, $db,$wo;
     if (empty($user_id)) {
@@ -1525,10 +1119,12 @@ function Wo_approvePayment($user_id = 0, $amount = 0, $fees) {
     $sql   = "INSERT " . T_PAYMENT_TRANSACTIONS . " (`userid`, `kind`, `amount`, transaction_dt,notes,fees,`is_fees_countable`) VALUES ('$user_id','WITHDRAWAL' ,$amount , '".$date."','".$notes."',$fees,1)";
     $query = mysqli_query($sqlConnect, $sql);
     if ($query) {
+       
         return true;
     }
     return false;
 }
+
 function Wo_IsUserPaymentRequested($user_id = 0) {
     global $sqlConnect;
     if (empty($user_id)) {
@@ -1602,6 +1198,8 @@ function Wo_GetPaymentHistory($id) {
     }
     return false;
 }
+
+
 function Wo_CountRefs($user_id = 0) {
     global $sqlConnect;
     $data          = array();
@@ -1975,6 +1573,7 @@ function Wo_RemoveBlogCommentReplyLikes($id) {
     $sql  = "DELETE  FROM " . T_BM_LIKES . " WHERE `blog_commreply_id` = '$id' AND `user_id` = '$user'";
     return mysqli_query($sqlConnect, $sql);
 }
+
 function Wo_RemoveBlogCommentReplyDisLikes($id) {
     global $sqlConnect, $wo;
     if ($wo['loggedin'] == false || !$id || !is_numeric($id) || $id < 1) {
@@ -2135,9 +1734,6 @@ function Wo_GetMyBlogs($user = 0, $offset = 0) {
 }
 function Wo_GetBlogs($args = array()) {
     global $sqlConnect, $wo;
-    if ($wo["loggedin"] == false) {
-        return false;
-    }
     $options   = array(
         "category" => false,
         "offset" => 0,
@@ -3664,7 +3260,7 @@ function Wo_AddEventInvitedUsers($event_id, $user_id) {
     $inviter_id = $wo['user']['id'];
     $event_id   = Wo_Secure($event_id);
     $sql        = "INSERT INTO " . T_EVENTS_INV . " (`id`, `event_id`, `inviter_id`,`invited_id`)
-                                VALUES (NULL, '$event_id', '$inviter_id','$invited_id')";
+                                      VALUES (NULL, '$event_id', '$inviter_id','$invited_id')";
     return mysqli_query($sqlConnect, $sql);
 }
 function Wo_AddEventInterestedUsers($event_id) {
@@ -4305,13 +3901,13 @@ function Wo_SearchFilms($key) {
     $data  = array();
     $key   = Wo_Secure($key);
     $sql   = "SELECT  *  FROM
-                " . T_MOVIES . "
-                WHERE `name` LIKE '%$key%'
-                OR `description` LIKE '%$key%'
-                OR `genre` LIKE '%$key%'
-                    OR `stars` LIKE '%$key%'
-                    OR `stars` LIKE '%$key%'
-                    LIMIT 10";
+             " . T_MOVIES . "
+             WHERE `name` LIKE '%$key%'
+              OR `description` LIKE '%$key%'
+               OR `genre` LIKE '%$key%'
+                OR `stars` LIKE '%$key%'
+                 OR `stars` LIKE '%$key%'
+                  LIMIT 10";
     $query = mysqli_query($sqlConnect, $sql);
     if (mysqli_num_rows($query)) {
         while ($fetched_data = mysqli_fetch_assoc($query)) {
@@ -4923,6 +4519,9 @@ function Wo_DeleteUserAd($id = false) {
     $query     = mysqli_query($sqlConnect, $query_one);
     return $query;
 }
+
+
+
 function Wo_DeleteCountries($id = false) {
     global $sqlConnect, $wo, $db;
     if ($wo['loggedin'] == false || !$id) {
@@ -4977,6 +4576,7 @@ function Wo_GetMyAds($args = array()) {
     }
     return $data;
 }
+
 function Wo_GetCountries() {
     global $sqlConnect, $wo, $db;
     if ($wo['loggedin'] == false ) {
@@ -4990,9 +4590,11 @@ function Wo_GetCountries() {
     }
     return $data;
 }
+
 function Wo_CountryDetail($id) {
     global $sqlConnect, $wo, $db;
     if ($wo['loggedin'] == false || empty($id) ) {
+       
         return false;
     }
     $query_one = "SELECT * FROM withdraw_country WHERE id=$id";
@@ -5001,15 +4603,18 @@ function Wo_CountryDetail($id) {
     $fetched_data = mysqli_fetch_assoc($query);
     return $fetched_data;
 }
+
 function Wo_UpdateCountryDetail($id,$limit,$date) {
     global $sqlConnect, $wo, $db;
     if ($wo['loggedin'] == false || empty($id) ) {
         return false;
     }
-    $query_one = "UPDATE withdraw_country SET used_limit_weekly = '".$limit."',last_limit_updated='".$date."'  WHERE id=$id";
+  $query_one = "UPDATE withdraw_country SET used_limit_weekly = '".$limit."',last_limit_updated='".$date."'  WHERE id=$id";
     $query  = mysqli_query($sqlConnect, $query_one);
-    return true;
+  
+   return true;
 }
+
 function Wo_GetMytransactions($args = array()) {
     global $sqlConnect, $wo;
     if ($wo['loggedin'] == false) {
@@ -5668,7 +5273,7 @@ function Wo_RegisterAdminNotification($registration_data = array()) {
     $query = mysqli_query($sqlConnect, ($sql . implode(',', $val)));
     return $query;
 }
-function Wo_HidePost($id = false) { 
+function Wo_HidePost($id = false) {
     global $sqlConnect, $wo;
     if ($wo['loggedin'] == false || !$id || $id < 1) {
         return false;
@@ -5687,23 +5292,6 @@ function Wo_HidePost($id = false) {
     }
     return $result;
 }
-
-function Wo_isHidePost($post_id, $user_id) { 
-    global $sqlConnect;
-    if (empty($post_id) or !is_numeric($post_id) or $post_id < 1) {
-        return false;
-    }
-    if (empty($user_id) or !is_numeric($user_id) or $user_id < 1) {
-        return false;
-    }
-    $post_id       = Wo_Secure($post_id);
-    $query_one     = "SELECT `id` FROM " . T_HIDDEN_POSTS . " WHERE `post_id` = {$post_id} AND `user_id` = {$user_id}";
-    $sql_query_one = mysqli_query($sqlConnect, $query_one);
-    if (mysqli_num_rows($sql_query_one) >= 1) {
-        return true;
-    }
-}
-
 function Wo_SendVerificationRequest($registration_data = array()) {
     global $sqlConnect, $wo, $db;
     if ($wo['loggedin'] == false || !is_array($registration_data) || empty($registration_data) || Wo_IsAdmin()) {
@@ -6164,7 +5752,7 @@ function Wo_UpdateGChat($id = false, $update_data = array()) {
     }
     $id = Wo_Secure($id);
     if (!Wo_IsGChatOwner($id)) {
-        return false;
+       return false;
     }
     foreach ($update_data as $field => $data) {
         $update[] = '`' . $field . '` = \'' . $data . '\'';
@@ -6249,7 +5837,7 @@ function Wo_GetChatGroups($after_id = false) {
     }
     $sql   = "SELECT * FROM " . T_GROUP_CHAT . "
                 WHERE (`user_id` = {$user} OR `group_id` IN
-                (SELECT `group_id` FROM Wo_GroupChatUsers  WHERE `user_id` = {$user} AND active = 1)) {$sub_sql} ORDER BY `time` DESC";
+                   (SELECT `group_id` FROM Wo_GroupChatUsers  WHERE `user_id` = {$user} AND active = 1)) {$sub_sql} ORDER BY `time` DESC";
     $query = mysqli_query($sqlConnect, $sql);
     if (mysqli_num_rows($query)) {
         while ($fetched_data = mysqli_fetch_assoc($query)) {
@@ -6275,7 +5863,7 @@ function Wo_GetChatGroupData($id = false) {
     $data  = array();
     $sql   = "SELECT * FROM " . T_GROUP_CHAT . "
                 WHERE (`user_id` = {$user} OR `group_id` IN
-                (SELECT `group_id` FROM Wo_GroupChatUsers  WHERE `user_id` = {$user})) AND `group_id` = {$id}";
+                   (SELECT `group_id` FROM Wo_GroupChatUsers  WHERE `user_id` = {$user})) AND `group_id` = {$id}";
     $query = mysqli_query($sqlConnect, $sql);
     if (mysqli_num_rows($query)) {
         while ($fetched_data = mysqli_fetch_assoc($query)) {
@@ -6446,7 +6034,7 @@ function Wo_ReportUser($user = false, $text = '', $reason = '') {
     $reason = Wo_Secure($reason);
     if (!Wo_IsReportExists($user, 'user')) {
         $sql = " INSERT INTO " . T_REPORTS . " (`id`,`profile_id`,`user_id`,`text`,`time`,`reason`)
-                VALUES (null,'$user','$user_id','$text','$time','$reason')";
+                 VALUES (null,'$user','$user_id','$text','$time','$reason')";
         @mysqli_query($sqlConnect, $sql);
         $code                    = 1;
         $notification_data_array = array(
@@ -6481,7 +6069,7 @@ function Wo_ReportPage($page = false, $text = '') {
     $code    = null;
     if (!Wo_IsReportExists($page, 'page')) {
         $sql1 = " INSERT INTO " . T_REPORTS . " (`id`,`page_id`,`user_id`,`text`,`time`)
-                VALUES (null,'$page','$user_id','$text','$time')";
+                 VALUES (null,'$page','$user_id','$text','$time')";
         @mysqli_query($sqlConnect, $sql1);
         $code                    = 1;
         $notification_data_array = array(
@@ -6516,7 +6104,7 @@ function Wo_ReportGroup($group = false, $text = '') {
     $code    = null;
     if (!Wo_IsReportExists($group, 'group')) {
         $sql1 = " INSERT INTO " . T_REPORTS . " (`id`,`group_id`,`user_id`,`text`,`time`)
-                VALUES (null,'$group','$user_id','$text','$time')";
+                 VALUES (null,'$group','$user_id','$text','$time')";
         @mysqli_query($sqlConnect, $sql1);
         $code                    = 1;
         $notification_data_array = array(
@@ -7477,6 +7065,7 @@ function Wo_VerfiyIP($username = '') {
         return true;
     }
 }
+
 function Wo_walletTransaction($user_id,$wallet){
     global $sqlConnect,$wo, $db;
     $user = Wo_UserData($user_id);
@@ -7496,13 +7085,14 @@ function Wo_walletTransaction($user_id,$wallet){
         return true;
     }
 }
+
 function Wo_transferToDetails($user_id){
-    global $wo, $db;
-    $result = array();
-    $user = Wo_UserData($user_id);
-    $result['transfer_username'] = $user['username'];
-    $result['transfer_email'] = $user['email'];
-    return $result;
+     global $wo, $db;
+     $result = array();
+     $user = Wo_UserData($user_id);
+     $result['transfer_username'] = $user['username'];
+     $result['transfer_email'] = $user['email'];
+     return $result;
 }
 
 function Wo_GetAllStatus() {
@@ -8663,10 +8253,10 @@ function StartCloudRecording($vendor, $region, $bucket, $accessKey, $secretKey, 
     ));
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_POSTFIELDS, '{
-        "cname": "' . $cname . '",
-        "uid": "' . $uid . '",
-        "clientRequest":{
-        }
+      "cname": "' . $cname . '",
+      "uid": "' . $uid . '",
+      "clientRequest":{
+      }
     }');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = curl_exec($ch);
@@ -8763,11 +8353,11 @@ function StopCloudRecording($data) {
     ));
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_POSTFIELDS, '{
-        "cname": "' . $data['cname'] . '",
-        "uid": "' . $data['uid'] . '",
-        "clientRequest":{
-            "token":"' . $data['token'] . '"
-        }
+      "cname": "' . $data['cname'] . '",
+      "uid": "' . $data['uid'] . '",
+      "clientRequest":{
+        "token":"' . $data['token'] . '"
+      }
     }');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = curl_exec($ch);
@@ -9347,38 +8937,41 @@ function Wo_GetOpenToWorkPosts($limit = 10, $offset = 0) {
     }
     return $data;
 }
+
 function Wo_sendOTP($user_id){
-    global $wo, $sqlConnect, $db;
-    $getuser = Wo_UserData($wo['user']['user_id']);
-    if(!empty($getuser)){
-        $code = rand(111111, 999999);
-        $hash_code                  = md5($code);
-        $wo['email']['username']    = $getuser['name'];
-        $wo['email']['email']       = $getuser['email'];
-        $wo['email']['otp']         = $code;
-        $wo['email']['date']        = date("Y-m-d h:i:sa");
-        $update_code                = $db->where('user_id', $getuser['user_id'])->update(T_USERS, array(
-            'email_code' => $hash_code
-        ));
-        $email_body   = Wo_LoadPage("emails/send_otp");
-        $send_message_data          = array(
-            'from_email' => $wo['config']['siteEmail'],
-            'from_name' => $wo['config']['siteName'],
-            'to_email' => $getuser['email'],
-            'to_name' => $getuser['name'],
-            'subject' => 'Withdrawal Request OTP',
-            'charSet' => 'utf-8',
-            'message_body' => $email_body,
-            'is_html' => true
-        );
-        $send = Wo_SendMessage($send_message_data);
-        if($send){
-            return true;
-        }
-    }else{
-        return false;
-    }
+     global $wo, $sqlConnect, $db;
+      $getuser = Wo_UserData($wo['user']['user_id']);
+      if(!empty($getuser)){
+            $code = rand(111111, 999999);
+                $hash_code                  = md5($code);
+                $wo['email']['username']    = $getuser['name'];
+                $wo['email']['email']       = $getuser['email'];
+                $wo['email']['otp']        = $code;
+                $wo['email']['date']        = date("Y-m-d h:i:sa");
+                $update_code                = $db->where('user_id', $getuser['user_id'])->update(T_USERS, array(
+                    'email_code' => $hash_code
+                ));
+                $email_body   = Wo_LoadPage("emails/send_otp");
+                $send_message_data          = array(
+                    'from_email' => $wo['config']['siteEmail'],
+                    'from_name' => $wo['config']['siteName'],
+                    'to_email' => $getuser['email'],
+                    'to_name' => $getuser['name'],
+                    'subject' => 'Withdrawal Request OTP',
+                    'charSet' => 'utf-8',
+                    'message_body' => $email_body,
+                    'is_html' => true
+                );
+                $send = Wo_SendMessage($send_message_data);
+                if($send){
+                    return true;
+                }
+      }else{
+          return false;
+      }
 }
+
+
 function AddNewRef($ref_id, $user_id, $amount) {
     global $wo, $sqlConnect, $db;
     if (empty($ref_id) || !is_numeric($ref_id) || empty($user_id) || !is_numeric($user_id) || empty($amount) || !is_numeric($amount)) {
