@@ -92,3 +92,8 @@ VALUES (
         'shurjopay_merchant_prefix',
         'NOK'
     );
+
+--- for node js host
+INSERT INTO
+    `Wo_Config` (`id`, `name`, `value`)
+VALUES (NULL, 'nodejs_host', '');
