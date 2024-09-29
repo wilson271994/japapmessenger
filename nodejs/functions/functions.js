@@ -528,7 +528,7 @@ class FunctionsUtils {
 
     async Wo_GetMedia(ctx, media) {
         if (ctx.globalconfig['amazone_s3'] == 1) {
-            return ctx.globalconfig['s3_site_url'] + '/' + media;
+            return (ctx.globalconfig['amazon_endpoint'] ?? ctx.globalconfig['s3_site_url']) + '/' + media;
         } else if(ctx.globalconfig['wasabi_storage'] == 1){
             return 'https://s3.' + ctx.globalconfig['wasabi_bucket_region'] + '.wasabisys.com/' +  ctx.globalconfig['wasabi_bucket_name'] + '/' + media;
         } else if (ctx.globalconfig['spaces'] == 1) {
