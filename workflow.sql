@@ -96,4 +96,18 @@ VALUES (
 --- for node js host
 INSERT INTO
     `Wo_Config` (`id`, `name`, `value`)
-VALUES (NULL, 'nodejs_host', '');
+VALUES (
+        NULL,
+        'nodejs_client_ssl',
+        '0'
+    ),
+    (
+        NULL,
+        'nodejs_client_host',
+        ''
+    ),
+    (
+        NULL,
+        'nodejs_client_port',
+        '80'
+    );
