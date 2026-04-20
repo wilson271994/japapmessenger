@@ -1074,6 +1074,7 @@ function Wo_RequestNewPayment($user_id = 0, $amount = 0, $insert_array = array()
         "final"=>"",
         "contact_name"=>"",
         "contact_mobile"=>"",
+        "momo_company"=>"",
     );
     $notes = "Your withdrawal request has been proceed, your account will be recharged in 72 hours please wait..!!";
     $fees = $wo['config']['transaction_fee'];
@@ -1082,7 +1083,7 @@ function Wo_RequestNewPayment($user_id = 0, $amount = 0, $insert_array = array()
     Wo_UpdateWallet($user_id, $amount, '-',$notes,$fee_charged);
                            
     $args        = array_merge($options, $insert_array);
-    $query_text  = "INSERT INTO " . T_A_REQUESTS . " (`user_id`, `amount`, `full_amount`, `time`, `iban`, `country`, `full_name`, `swift_code`, `address`, `type`, `transfer_info`,`wallet_type`,`fees`,`withdraw_country`,personnel_info,sender_bank,currency_rate,currency_name,personnel_key,fees_charged,final,contact_name,contact_mobile)  VALUES ('$user_id', '$amount', '$full_amount', '$time', '" . $args['iban'] . "', '" . $args['country'] . "', '" . $args['full_name'] . "', '" . $args['swift_code'] . "', '" . $args['address'] . "', '" . $args['type'] . "', '" . $args['transfer_info'] . "',$wallet_type,$fee_charged,'".$args['withdraw_country']."','".$args['personnel_info']."','".$args['sender_bank']."','".$args['currency_rate']."','".$args['currency_name']."','".$args['personnel_key']."',".$args['fees_charged'].",".$args['final'].",'".$args['contact_name']."','".$args['contact_mobile']."')";
+    $query_text  = "INSERT INTO " . T_A_REQUESTS . " (`user_id`, `amount`, `full_amount`, `time`, `iban`, `country`, `full_name`, `swift_code`, `address`, `type`, `transfer_info`,`wallet_type`,`fees`,`withdraw_country`,personnel_info,sender_bank,currency_rate,currency_name,personnel_key,fees_charged,final,contact_name,contact_mobile,momo_company)  VALUES ('$user_id', '$amount', '$full_amount', '$time', '" . $args['iban'] . "', '" . $args['country'] . "', '" . $args['full_name'] . "', '" . $args['swift_code'] . "', '" . $args['address'] . "', '" . $args['type'] . "', '" . $args['transfer_info'] . "',$wallet_type,$fee_charged,'".$args['withdraw_country']."','".$args['personnel_info']."','".$args['sender_bank']."','".$args['currency_rate']."','".$args['currency_name']."','".$args['personnel_key']."',".$args['fees_charged'].",".$args['final'].",'".$args['contact_name']."','".$args['contact_mobile']."','".$args['momo_company']."')";
     $query       = mysqli_query($sqlConnect, $query_text);
     if ($query) {
         $notification_data_array = array(

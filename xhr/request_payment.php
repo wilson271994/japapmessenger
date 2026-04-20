@@ -111,6 +111,7 @@ if ($f == 'request_payment') {
                             $insert_array['currency_name']       = Wo_Secure($_POST['currency_name']);
                             $insert_array['personnel_key']       = Wo_Secure($_POST['personnel_key']);
                             $insert_array['contact_name']       = Wo_Secure($_POST['contact_name']);
+                            $insert_array['momo_company']       = Wo_Secure($_POST['momo_company']);
                             $insert_array['contact_mobile']       = Wo_Secure($_POST['contact_mobile']);
                             
                         }

@@ -36196,7 +36196,7 @@ INSERT INTO `Wo_Config` (`id`, `name`, `value`) VALUES
 (70, 'smtp_or_mail', 'smtp'),
 (71, 'smtp_username', 'noreply@japapmessenger.com'),
 (72, 'smtp_host', 'smtp.elasticemail.com'),
-(73, 'smtp_password', 'g+vFXPiU7VlzkPPJE8PDLQxpvJbGlc7Ms4t7OOMw7+5uebq58cx9VX/ZHEjFe6Rp'),
+(73, 'smtp_password', 'g+vFXPiU7VlzkPPJE8PDLQxpvJbGlc7Ms4t7OOMw7+5uebq58cx9VX/ZHEjFe6Rp'), 
 (74, 'smtp_port', '2525'),
 (75, 'smtp_encryption', 'tls'),
 (76, 'sms_or_email', 'mail'),

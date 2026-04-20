@@ -14,19 +14,19 @@
         </nav>
     </div>
     <div class="alert alert-info">
-       <i class="fa fa-fw fa-exclamation-triangle"></i> <strong>Info: </strong> For more information on how to setup e-mail server or SMS providers, please visit our <a href="https://docs.wowonder.com/#idocs_smtp" target="_blank">Documentation</a> page.
-   </div>
+        <i class="fa fa-fw fa-exclamation-triangle"></i> <strong>Info: </strong> For more information on how to setup e-mail server or SMS providers, please visit our <a href="https://docs.wowonder.com/#idocs_smtp" target="_blank">Documentation</a> page.
+    </div>
     <!-- Vertical Layout -->
     <div class="row">
         <div class="col-lg-6 col-md-6">
             <div class="card">
                 <div class="card-body">
-                    <h6 class="card-title">E-mail Configuration</h6>
+                    <h6 class="card-title">E-mail Configuration</h6> 
                     <form class="email-settings" method="POST">
                         <label for="smtp_or_mail" class="main-label">E-mail Server</label>
                         <select class="form-control show-tick" id="smtp_or_mail" name="smtp_or_mail">
-                          <option value="smtp" <?php if($wo['config']['smtp_or_mail'] == 'smtp'){echo 'selected';};?> >SMTP Server</option>
-                          <option value="mail" <?php if($wo['config']['smtp_or_mail'] == 'mail'){echo 'selected';};?> >Server Mail (Default)</option>
+                            <option value="smtp" <?php if($wo['config']['smtp_or_mail'] == 'smtp'){echo 'selected';};?> >SMTP Server</option>
+                            <option value="mail" <?php if($wo['config']['smtp_or_mail'] == 'mail'){echo 'selected';};?> >Server Mail (Default)</option>
                         </select>
                         <small class="admin-info">Select which E-mail server you want to use, Server Mail function is not recommended.</small>
                         <div class="clearfix"></div>
@@ -209,7 +209,7 @@
         <div class="clearfix"></div>
     </div>
     <!-- #END# Vertical Layout -->
-<script>
+<script> 
 function Wo_TestMessage() {
     $('form.email-settings').find('.btn-success').text('Please wait..');
     $.get(Wo_Ajax_Requests_File(), {f:'admin_setting', s: 'test_message'}, function (data) {

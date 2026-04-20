@@ -1063,6 +1063,49 @@
                 </div>
             </div>
             <!-- Shurjo pay end configure-->
+
+            <!-- Tranzak start configure -->
+            <div class="card">
+                <div class="card-body text-capitalize">
+                    <h6 class="card-title">Configure Tranzak Payment Method</h6>
+                    <form class="tranzak-settings" method="POST">
+                        <div class="float-left">
+                            <label for="tranzak_payment" class="main-label">Tranzak Payment Method</label>
+                            <br><small class="admin-info">Get paid by Tranzak payment provider.</small>
+                        </div>
+                        <div class="form-group float-right switcher">
+                            <input type="hidden" name="tranzak_payment" value="0" />
+                            <input type="checkbox" name="tranzak_payment" id="chck-tranzak_payment" value="1" <?php echo ($wo['config']['tranzak_payment'] == '1') ? 'checked' : ''; ?>>
+                            <label for="chck-tranzak_payment" class="check-trail"><span class="check-handler"></span></label>
+                        </div>
+                        <div class="clearfix"></div>
+                        <label for="tranzak_mode">Test mode</label>
+                        <select class="form-control show-tick" id="tranzak_mode" name="tranzak_mode">
+                            <option value="live" <?php echo ($wo['config']['tranzak_mode'] == 'live') ? 'selected' : ''; ?>>Live</option>
+                            <option value="sandbox" <?php echo ($wo['config']['tranzak_mode'] == 'sandbox') ? 'selected' : ''; ?>>Test</option>
+                        </select>
+                        <small class="admin-info">Choose the mode your application is using, for testing use the SandBox mode.</small>
+                        <div class="clearfix"></div>
+                        <hr>
+                        <div class="form-group form-float">
+                            <div class="form-line">
+                                <label class="form-label">Tranzak App ID</label>
+                                <input type="text" id="tranzak_app_id" name="tranzak_app_id" class="form-control" value="<?php echo $wo['config']['tranzak_app_id']; ?>">
+                                <small class="admin-info">Your tranzak App ID</small>
+                            </div>
+                        </div>
+                        <div class="form-group form-float">
+                            <div class="form-line">
+                                <label class="form-label">Tranzak App Key</label>
+                                <input type="text" id="tranzak_app_key" name="tranzak_app_key" class="form-control" value="<?php echo $wo['config']['tranzak_app_key']; ?>">
+                                <small class="admin-info">Your tranzak App Key</small>
+                            </div>
+                        </div>
+                        <input type="hidden" name="hash_id" value="<?php echo Wo_CreateSession(); ?>">
+                    </form>
+                </div>
+            </div>
+            <!-- Tranzak end configure-->
         </div>
     </div>
     <!-- #END# Vertical Layout -->
@@ -1106,11 +1149,12 @@
                     configName == 'razorpay_payment' ||
                     configName == 'cashfree_payment' ||
                     configName == 'paysera_payment' ||
-                    configName == 'shurjopay_payment'
+                    configName == 'shurjopay_payment'||
+                    configName == 'tranzak_payment'
                 ) {
-                    setToTrue = 'no';
+                    setToTrue = '0';
                     if ($(this).is(":checked") === true) {
-                        setToTrue = 'yes';
+                        setToTrue = '1';
                     }
                 }
                 objData[configName] = setToTrue;

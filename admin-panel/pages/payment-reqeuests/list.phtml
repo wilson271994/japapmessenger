@@ -27,7 +27,7 @@
    <td><?php echo $wo['userlist']['personnel_info'] ?></td>
    <td><?php echo $wo['userlist']['currency_rate'].$wo['userlist']['currency_name'] ?></td>
     <td><?php echo $wo['userlist']['final'].$wo['userlist']['currency_name'].'|'.$wo['userlist']['fees_charged'].$wo['userlist']['currency_name'] ?></td>
-    <td><?php echo $wo['userlist']['contact_name'].' |'. $wo['userlist']['contact_mobile'] ?></td>
+    <td><?php echo $wo['userlist']['contact_name'].' |'.strtoupper($wo['userlist']['momo_company']).' |'. $wo['userlist']['contact_mobile'] ?></td>
     
    <!--<td><a href="<?php echo Wo_LoadAdminLinkSettings('referrals-list?id=' . $wo['userlist']['user_id']); ?>">Show</a></td>-->
    <td>
@@ -45,8 +45,13 @@
    <td><?php echo $wo['userlist']['reason']; ?></td>
    <td>
        <?php if($wo['userlist']['status']==0){ ?>
-      <button onclick="Wo_MarkPaid(<?php echo $wo['userlist']['id']?>,'hide');" type="button" class="btn bg-success admn_table_btn">Paid</button>
-      <button onclick="Wo_DeclinePayment(<?php echo $wo['userlist']['id']?>,'hide');" type="button" class="btn bg-danger admn_table_btn">Decline</button>
+        <?php if ($wo['userlist']['momo_company'] == "mtn" || $wo['userlist']['momo_company'] == "orange") { ?>
+      <button onclick="Wo_MarkPaidAuto(<?php echo $wo['userlist']['id']?>,'hide');" type="button" class="btn bg-success admn_table_btn mb-1">Paid Auto</button>
+      <button onclick="Wo_MarkPaid(<?php echo $wo['userlist']['id']?>,'hide');" type="button" class="btn bg-success admn_table_btn mb-1">Paid</button>
+      <?php } else { ?>
+        <button onclick="Wo_MarkPaid(<?php echo $wo['userlist']['id']?>,'hide');" type="button" class="btn bg-success admn_table_btn mb-1">Paid</button>
+        <?php } ?>
+      <button onclick="Wo_DeclinePayment(<?php echo $wo['userlist']['id']?>,'hide');" type="button" class="btn bg-danger admn_table_btn mb-1">Decline</button>
       <?php }else{
         echo "Transaction Proceed";
       } ?>

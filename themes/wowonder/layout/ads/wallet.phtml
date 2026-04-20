@@ -600,6 +600,37 @@ echo (!empty($loadPage)) ? $loadPage : ''; ?>
 <?php } ?>
 <!-- shurjopay email and phone collection box end -->
 
+<?php if ($wo['config']['tranzak_payment'] == 1) { ?>
+	<div class="modal fade" id="tranzak_payment_modal" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal-dialog modal-md wow_mat_mdl" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x">
+								<line x1="18" y1="6" x2="6" y2="18"></line>
+								<line x1="6" y1="6" x2="18" y2="18"></line>
+							</svg></span></button>
+					<h4 class="modal-title"><?php echo $wo['lang']['tranzak_payment']; ?></h4>
+				</div>
+				<form id="tranzak_payment_form" method="post">
+					<div class="modal-body">
+						<div id="tranzak_payment_alert" style="color: red;"></div>
+						<div class="wow_form_fields">
+							<label for="tranzak_payment_number"><?php echo $wo['lang']['phone_number']; ?></label>
+							<input id="tranzak_payment_number" type="text" placeholder="<?php echo $wo['lang']['phone_number']; ?>" value="<?php echo ($wo['user']['phone_number']) ?>">
+						</div>
+						<div class="wow_form_fields">
+							<textarea rows="3" id="tranzak_payment_description" placeholder="<?php echo $wo['lang']['description']; ?>"></textarea>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-main btn-mat" onclick="TranzakPaymentRequest()" id="tranzak_payment_button"><?php echo $wo['lang']['pay']; ?></button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+<?php } ?>
+
 <script>
 	<?php if ($wo['config']['ngenius_payment'] == '1') { ?>
 
@@ -687,6 +718,38 @@ echo (!empty($loadPage)) ? $loadPage : ''; ?>
 		}
 	<?php } ?>
 	// end shurjopay
+
+	/** Mobile Payment of Tranzak */
+	<?php if ($wo['config']['tranzak_payment'] == '1') { ?>
+
+		function pay_using_tranzak() {
+			$('#pay-go-pro').modal('hide');
+			$('#tranzak_payment_modal').modal({
+				show: true
+			});
+		}
+
+		function TranzakPaymentRequest() {
+			$('#tranzak_payment_button').attr('disabled', true).text("<?php echo $wo["lang"]["please_wait"] ?>");
+			amount = $("#amount").val();
+			$.post(Wo_Ajax_Requests_File() + '?f=tranzak_payment&s=pay', {
+				amount: amount,
+				phone: $('#tranzak_payment_number').val(),
+				description: $('#tranzak_payment_description').val()
+			}, function(data) {
+				$('#tranzak_payment_button').removeAttr('disabled');
+				$('#tranzak_payment_button').text("<?php echo ($wo['lang']['pay']) ?>");
+				if (data.status == 200) {
+					location.href = data.url;
+				}
+			}).fail(function(data) {
+				// $('#aamarpay_button').removeAttr('disabled');
+				//    $('#aamarpay_button').text("<?php echo ($wo['lang']['pay']) ?>");
+				// M.toast({html: data.responseJSON.message});
+			});
+
+		}
+	<?php } ?>
 
 	<?php if ($wo['config']['fortumo_payment'] == '1') { ?>
 

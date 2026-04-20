@@ -2,6 +2,7 @@
 require_once('assets/init.php');
 $f = '';
 $s = '';
+
 if (isset($_GET['f'])) {
     $f = Wo_Secure($_GET['f'], 0);
 }
@@ -41,7 +42,11 @@ $allow_array     = array(
     'fortumo',
     'aamarpay',
     'shurjopay',
+    'tranzak_payment',
     'pay_with_bitcoin',
+    'admin_setting',
+    'login',
+    'register'
 );
 if ($f == 'certification' && $s == 'download_user_certification' && !empty($_GET['id']) && is_numeric($_GET['id']) && $_GET['id'] > 0) {
     $allow_array[] = 'certification';
@@ -94,6 +99,7 @@ $non_login_array = array(
     'fluttewave',
     'fortumo',
     'aamarpay',
+    'tranzak_payment',
     'shurjopay',
     'pay_with_bitcoin',
     'resend_two_factor',
@@ -139,12 +145,15 @@ if ($f != 'admin_setting' && $f != 'admincp') {
         $wo['config']['maxUpload'] = $wo["pro_packages"][$wo['user']['pro_type']]['max_upload'];
     }
 }
+
 if (file_exists('xhr/' . $f . '.php') && in_array($f . '.php', $files)) {
-    include 'xhr/' . $f . '.php';
+    include __DIR__ . '/xhr/' . $f . '.php';
 }
-elseif (!empty($_GET['mode_type']) && in_array($_GET['mode_type'], array('linkedin','instagram'))) {
-    include 'xhr/modes/' . Wo_Secure($_GET['mode_type']) . '.php';
+
+if (!empty($_GET['mode_type']) && in_array($_GET['mode_type'], array('linkedin','instagram'))) {
+    include  __DIR__ .'/xhr/modes/' . Wo_Secure($_GET['mode_type']) . '.php';
 }
+
 mysqli_close($sqlConnect);
 unset($wo);
 exit();

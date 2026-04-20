@@ -293,6 +293,7 @@ $db->where('recipient_id',0)->where('admin',1)->where('seen',0)->where('type','w
                   <div class="alert alert-info">Payments are made from your paypal account, after the payment is made, mark the request as paid.</div>
                    <div class="clearfix"></div>
                    <br>
+                   <div class="show-message"></div>
                    <div class="table-responsive1">
                         <table class="table table-bordered table-striped table-hover">
                             <thead>
@@ -319,7 +320,7 @@ $db->where('recipient_id',0)->where('admin',1)->where('seen',0)->where('type','w
                                       <th>Personnel Detail</th>
                                       <th>Currency Rate</th>
                                       <th>Currency Amount/Fees</th>
-                                      <th>Contact Name| Mobile</th>
+                                      <th>Contact Name| Mobile Wallet | Mobile</th>
                                       
 					                  <!--<th>Referrals</th>-->
 					                  <!--<th>Wallet Type</th>-->
@@ -453,12 +454,32 @@ $db->where('recipient_id',0)->where('admin',1)->where('seen',0)->where('type','w
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body delete_modal_body">
                 <h6>Are you sure you want to pay this request? If Yes enter hash </h6>
                  <br/>
                 <input type="text" class="form-control" id="hash" name="hash" placeholder="Enter Transaction Hash">
                 
                
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Pay</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="automatic_withdrawal" tabindex="-1" role="dialog" aria-labelledby="exampleModal1Label" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModal1Label">Pay request?</h5>
+               
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body delete_modal_body">
+                <h5>Are you sure you want to proceed with this request? This is an automatic withdrawal that will transfer real money from your wallet.</h5>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -631,6 +652,27 @@ function Wo_MarkPaid(id,type = 'show') {
   hash_id = $('#hash_id').val();
   var hash = $('#hash').val();
   $.get(Wo_Ajax_Requests_File(),{f:'admin_setting', s:'mark_as_paid', id: id, hash_id: hash_id,hash:hash});
+}
+function Wo_MarkPaidAuto(id,type = 'show') {
+  if (type == 'hide') {
+    $('#automatic_withdrawal').find('.btn-primary').attr('onclick', "Wo_MarkPaidAuto('"+id+"')");
+    $('#automatic_withdrawal').modal('show');
+    return false;
+  }
+  $('#UserID_' + id).fadeOut(300, function() {
+    $(this).remove();
+  });
+  $('#review-verif-request-info-' + id).fadeOut(300, function() {
+    $(this).remove();
+  });
+  hash_id = $('#hash_id').val();
+  $.get(Wo_Ajax_Requests_File(),{f:'admin_setting', s:'mark_as_paid_auto', id: id, hash_id: hash_id}, function(data) {
+    if (data.status == 200) {
+        $('.show-message').html('<div class="alert alert-success">Your withdrawal request process successfully!</div>');
+    } else {
+        $('.show-message').html('<div class="alert alert-danger">'+data.message+'</div>');
+    }
+  });
 }
 
 function Wo_ToggleVerfRequest(id,self){

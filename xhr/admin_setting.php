@@ -1,7 +1,9 @@
 <?php
+include __DIR__."/assets/libraries/tranzak/vendor/autoload.php";
+use Bdtask\Tranzak\Tranzak;
 use Aws\S3\S3Client;
 use Google\Cloud\Storage\StorageClient;
-if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
+if ($f == 'admin_setting' && (Wo_IsAdmin() || Wo_IsModerator())) {
     if ($s == 'search_in_pages') {
         $keyword           = Wo_Secure($_POST['keyword']);
         $html              = '';
@@ -63,10 +65,10 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
     }
     if ($s == 'get_supported_coins') {
         $result = coinpayments_api_call(array('key' => $wo['config']['coinpayments_public_key'],
-                                              'version' => '1',
-                                              'format' => 'json',
-                                              'cmd' => 'rates',
-                                              'accepted' => '1'));
+                                            'version' => '1',
+                                            'format' => 'json',
+                                            'cmd' => 'rates',
+                                            'accepted' => '1'));
         $coins = array();
         if (!empty($result) && $result['status'] == 200) {
             foreach ($result['data'] as $key => $value) {
@@ -82,7 +84,7 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
         else{
             header("Content-type: application/json");
             echo json_encode(array('status' => 400,
-                                   'message' => $result['message']));
+                                'message' => $result['message']));
             exit();
         }
     }
@@ -1363,8 +1365,7 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
             echo json_encode($data);
             exit();
         }
-    }
-    
+    }   
     if ($s == 'remove_multi_sub_category') {
         if (!empty($_POST['ids'])) {
             foreach ($_POST['ids'] as $key => $value) {
@@ -2717,32 +2718,32 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
                 if ($query) {
                     $mysqli = Wo_LangsNamesFromDB();
                     $first = "module.exports = function(sequelize, DataTypes) {
-                          return sequelize.define('Wo_Langs', {
-                            id: {
-                              autoIncrement: true,
-                              type: DataTypes.INTEGER,
-                              allowNull: false,
-                              primaryKey: true
-                            },
-                            lang_key: {
-                              type: DataTypes.STRING(160),
-                              allowNull: true
-                            },
-                            type: {
-                              type: DataTypes.STRING(100),
-                              allowNull: false,
-                              defaultValue: \"\"
-                            }";
+                        return sequelize.define('Wo_Langs', {
+                        id: {
+                            autoIncrement: true,
+                            type: DataTypes.INTEGER,
+                            allowNull: false,
+                            primaryKey: true
+                        },
+                        lang_key: {
+                            type: DataTypes.STRING(160),
+                            allowNull: true
+                        },
+                        type: {
+                            type: DataTypes.STRING(100),
+                            allowNull: false,
+                            defaultValue: \"\"
+                        }";
                 $last = "}, {
                             sequelize,
                             timestamps: false,
                             tableName: 'Wo_Langs'
-                          });
+                            });
                         };";
                 $js = '{type: DataTypes.TEXT,
                         allowNull: true
-                       }';
-                       $tx = '';
+                        }';
+                        $tx = '';
                 foreach ($mysqli as $key => $value) {
                     $tx .= ','.$value.': '.$js;
                 }
@@ -2870,6 +2871,104 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
         echo json_encode($data);
         exit();
     }
+    if ($s == 'mark_as_paid_auto') {
+        if (!empty($_GET['id']) && Wo_CheckSession($hash_id)) {
+            $get_payment_info = Wo_GetPaymentHistory($_GET['id']);
+            if (!empty($get_payment_info)) {
+                $id     = $get_payment_info['id'];
+
+                try {
+
+                    if ($wo['config']['tranzak_payment'] != 1) {
+                        $data = array(
+                            'status' => 400,
+                            'message' => 'Tranzak payment is not enabled.'
+                        );
+                        header("Content-type: application/json");
+                        echo json_encode($data);
+                        exit();
+                    }
+
+                    $endPointUrl = $wo['config']['tranzak_mode'] == 'sandbox' ? 'https://sandbox.dsapi.tranzak.me' : 'https://dsapi.tranzak.me';
+                    $tranzak = new Tranzak($wo['config']['tranzak_app_id'], $wo['config']['tranzak_app_key'], $endPointUrl);
+                    $transactionId = md5(time());
+                    $transferData = $tranzak->transferMobileMoney([
+                        'customTransactionRef' => $transactionId,
+                        'amount' => $get_payment_info['amount'],
+                        'currencyCode' => 'USD',
+                        'description' => 'Withdrawal',
+                        'payeeAccountId' => $get_payment_info['contact_mobile'],
+                    ]);
+
+                    if ($transferData['success']) {
+
+                        $requestData = json_encode($transferData['data']);
+						$requestTime = date('Y-m-d H:i:s');
+						$createPaymentLog = mysqli_query($sqlConnect, "INSERT INTO wo_tranzak_withdrawal_requests (`user_id`, `withdraw_id`, `request_id`, `transaction_id`, `amount`, `request_data`, `created_at`, `updated_at`) VALUES ('" . $get_payment_info['user_id'] . "', '". $id ."', '" . $transferData['data']['requestId'] . "','" .$transactionId. "', '" . $get_payment_info['amount'] . "', '". $requestData ."', '". $requestTime ."', '". $requestTime ."')");
+
+                        $hash = $transferData['data']['transferId'];
+
+                        $update = mysqli_query($sqlConnect, "UPDATE " . T_A_REQUESTS . " SET status = '1', hash='".$hash."' WHERE id = {$id}");
+                        if ($update) {
+                            $body                    = Wo_LoadPage('emails/payment-sent');
+                            $body                    = str_replace('{{name}}', $get_payment_info['user']['name'], $body);
+                            $body                    = str_replace('{{amount}}', $get_payment_info['amount'], $body);
+                            $body                    = str_replace('{{site_name}}', $config['siteName'], $body);
+                            
+                            $send_message_data       = array(
+                                'from_email' => $wo['config']['siteEmail'],
+                                'from_name' => $wo['config']['siteName'],
+                                'to_email' => $get_payment_info['user']['email'],
+                                'to_name' => $get_payment_info['user']['name'],
+                                'subject' => 'New Payment | ' . $wo['config']['siteName'],
+                                'charSet' => 'utf-8',
+                                'message_body' => $body,
+                                'is_html' => true
+                            );
+                            $send_message            = Wo_SendMessage($send_message_data);
+                            
+                            if($send_message){
+                                Wo_approvePayment($get_payment_info['user_id'], $get_payment_info['amount'],$get_payment_info['fees']);
+                            }
+                            
+                            $notification_data_array = array(
+                                'recipient_id' => $get_payment_info['user_id'],
+                                'type' => 'admin_notification',
+                                'url' => 'index.php?link1=setting&page=payments',
+                                'text' => $wo['lang']['withdraw_approve'],
+                                'type2' => 'withdraw_approve'
+                            );
+                            Wo_RegisterNotification($notification_data_array);
+                            if ($send_message) {
+                                $data['status'] = 200;
+                            }
+                        }
+
+                    } else {
+                        $data = array(
+                            'status' => $transferData['errorCode'] ?? 400,
+                            'message' => $transferData['errorMsg']
+                        );
+                        header("Content-type: application/json");
+                        echo json_encode($data);
+                        exit();
+                    }
+
+                } catch (\Throwable $th) {
+                    $data = array(
+                        'status' => 400,
+                        'message' => $th->getMessage()
+                    );
+                    header("Content-type: application/json");
+                    echo json_encode($data);
+                    exit();
+                }
+            }
+        }
+        header("Content-type: application/json");
+        echo json_encode($data);
+        exit();
+    }
     if ($s == 'decline_payment') {
         if (!empty($_GET['id']) && Wo_CheckSession($hash_id)) {
             $get_payment_info = Wo_GetPaymentHistory($_GET['id']);
@@ -2896,10 +2995,10 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
                     if($send_message){
                         if($get_payment_info['wallet_type']==2){
                            // echo "HELLO";
-                           $notes = "Your Withdrawal request is rejected. Please check payment history for more";
-                           $amount = $get_payment_info['amount'] ;
-                         
-                           Wo_UpdateWallet($get_payment_info['user_id'], $amount, '+',$notes,$get_payment_info['fees']);
+                            $notes = "Your Withdrawal request is rejected. Please check payment history for more";
+                            $amount = $get_payment_info['amount'] ;
+                            
+                            Wo_UpdateWallet($get_payment_info['user_id'], $amount, '+',$notes,$get_payment_info['fees']);
                             $data['status'] = 200;
                         }/*else{
                            // echo "REJECT";
@@ -3197,7 +3296,7 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
         echo json_encode($data);
         exit();
     }
-    if ($s == 'update_general_setting' && Wo_CheckSession($hash_id) === true) {
+    if ($s == 'update_general_setting') {
         $saveSetting         = false;
         $delete_follow_table = 0;
         if (!empty($_FILES) && !empty($_FILES["cloud_file"])) {
@@ -3214,6 +3313,7 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
                 Wo_SaveConfig('cloud_file_path', $media['filename']);
             }
         }
+
         foreach ($_POST as $key => $value) {
             if ($key == 'bank' || $key == 'p_paypal' || $key == 'skrill' || $key == 'custom') {
                 if (in_array($value, array(0,1))) {
@@ -3476,9 +3576,11 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
                 //     $db->where('two_factor_verified',1)->update(T_USERS,array('two_factor_email_verified' => 0,
                 //                                                               'two_factor'          => 0));
                 // }
-                $saveSetting = Wo_SaveConfig($key, $value);
+
+                $saveSetting = Wo_SaveConfig($key, $value); 
             }
         }
+
         if ($saveSetting === true) {
             if ($delete_follow_table == 1) {
                 mysqli_query($sqlConnect, "DELETE FROM " . T_FOLLOWERS);
@@ -3899,18 +4001,18 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
             //   $endpoint = "https://".$spaceName.".".$region.".".$host;
             // }
             // else {
-              $endpoint = "https://".$region.".".$host;
-            // }
-            $s3Client = S3Client::factory(array(
-            'region' => $region,
-            'version' => 'latest',
-            'endpoint' => $endpoint,
-            'credentials' => array(
-                      'key'    => $key,
-                      'secret' => $secret,
-                  ),
-            'bucket_endpoint' => true,
-          ));
+                $endpoint = "https://".$region.".".$host;
+                // }
+                $s3Client = S3Client::factory(array(
+                'region' => $region,
+                'version' => 'latest',
+                'endpoint' => $endpoint,
+                'credentials' => array(
+                        'key'    => $key,
+                        'secret' => $secret,
+                    ),
+                'bucket_endpoint' => true,
+            ));
             $buckets  = $s3Client->listBuckets();
             if (!empty($buckets)) {
                 $exists = 0;
@@ -4026,7 +4128,7 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
         $send_message_data = array(
             'from_email' => $wo['config']['siteEmail'],
             'from_name' => $wo['config']['siteName'],
-            'to_email' => $wo['user']['email'],
+            'to_email' => $wo['user']['email'], 
             'to_name' => $wo['user']['name'],
             'subject' => 'Test Message From ' . $wo['config']['siteName'],
             'charSet' => 'utf-8',
@@ -5267,8 +5369,6 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
         echo json_encode($data);
         exit();
     }
-    
-   
     if ($s == 'edit_custom_field_form') {
         $placement_array = array(
             'page',
@@ -5796,8 +5896,8 @@ if ($f == 'admin_setting' AND (Wo_IsAdmin() || Wo_IsModerator())) {
     }
     if ($s == 'test_backblaze') {
         $server_output = BackblazeConnect(array('apiUrl' => 'https://api.backblazeb2.com',
-                                               'uri' => '/b2api/v2/b2_authorize_account',
-                                            ));
+                                            'uri' => '/b2api/v2/b2_authorize_account',
+                                        ));
         $data['status'] = 404;
         if (!empty($server_output)) {
             $result = json_decode($server_output,true);
